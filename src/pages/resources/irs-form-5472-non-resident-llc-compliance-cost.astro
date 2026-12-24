@@ -1,0 +1,127 @@
+---
+import GuideArticleLayout from '../../layouts/GuideArticleLayout.astro';
+
+const faqs = [
+  {
+    question: 'Does a non-US founder owe Form 5472 if the LLC made $0 revenue in its first year?',
+    answer:
+      'Yes. Paying the $50–$100 state formation fee or $125 Registered Agent invoice from your personal foreign card is a reportable related-party transfer under Treas. Reg. § 1.6038A-2, requiring a Form 5472 and Pro-Forma Form 1120 even when gross customer revenue is $0.',
+  },
+  {
+    question: 'How do I extend the April 15 Form 5472 deadline to October 15?',
+    answer:
+      'Submit IRS Form 7004 (Application for Automatic Extension of Time to File Certain Business Income Tax, Information, and Other Returns) selecting Form 1120 (code 12) before April 15. Keep fax transmission logs or certified mail receipts as proof of timely extension.',
+  },
+];
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+};
+---
+
+<GuideArticleLayout
+  title="IRS Form 5472 Non-Resident LLC Cost Guide | LLCTotalCost"
+  description="Complete 2026 cost breakdown for foreign-owned single-member US LLC IRS Form 5472 + Pro-Forma 1120 filings, April 15 deadlines, and the $25,000 penalty."
+  eyebrow="Federal Tax Compliance"
+  answerHeading="Direct Verdict: Realistic Annual Cost of IRS Form 5472 Compliance"
+  answerFirst="Every 100% foreign-owned single-member US LLC must file IRS Form 5472 attached to a Pro-Forma Form 1120 every April 15 (extendable to October 15 via Form 7004). Hiring a cross-border CPA or managed compliance bundle costs $800 to $1,200 per year—roughly 3% to 5% of the automatic $25,000 IRC § 6038A late-filing penalty assessed for a single missed or defective return."
+  authorSlug="daniel-morales"
+  reviewerSlug="miriam-cho"
+  datePublished="2026-12-24"
+  dateModified="2026-12-24"
+  jsonLd={[faqLd]}
+  pillar={{ title: 'Form 5472 Compliance Cost Calculator', href: '/form-5472-compliance-cost/' }}
+  relatedTools={[
+    { title: 'Form 5472 Penalty Risk Estimator', href: '/form-5472-compliance-cost/', desc: 'Compare CPA cost vs. multi-year IRC § 6038A penalties.' },
+    { title: 'Non-Resident US LLC Cost Planner', href: '/non-resident-llc-cost/', desc: 'Full 5-year budget including RA, EIN, and address.' },
+  ]}
+  relatedGuides={[
+    { title: 'WY vs DE vs NM Non-Resident Guide', href: '/resources/wyoming-vs-delaware-vs-new-mexico-non-resident-llc/', desc: 'Choose the right formation state alongside Form 5472.' },
+    { title: '5-Year Cheapest LLC States Audit', href: '/resources/cheapest-states-to-form-and-maintain-an-llc-5-year-audit/', desc: 'Compare all 51 state statutory fee schedules.' },
+  ]}
+>
+  <section class="space-y-3">
+    <h2 class="text-xl font-bold" style="color:var(--ink)">
+      2026 Market Pricing for Form 5472 + Pro-Forma Form 1120 Preparation
+    </h2>
+    <p>
+      Because Pro-Forma Form 1120 + Form 5472 packets for foreign-owned disregarded entities cannot be filed through retail US consumer tax apps like TurboTax, international founders choose between three preparation paths:
+    </p>
+    <div class="overflow-x-auto rounded-lg border" style="border-color:var(--border);background:var(--surface)">
+      <table class="w-full text-left text-xs tabular-nums">
+        <thead>
+          <tr class="border-b font-mono text-[10px] uppercase" style="border-color:var(--border);color:var(--muted)">
+            <th class="px-3 py-2.5">Filing Tier</th>
+            <th class="px-3 py-2.5 text-right">Annual Fee</th>
+            <th class="px-3 py-2.5 text-right">5-Year Cost</th>
+            <th class="px-3 py-2.5">Penalty Risk Profile</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y" style="border-color:var(--border)">
+          <tr>
+            <td class="px-3 py-2 font-semibold" style="color:var(--ink)">DIY PDF + Fax to IRS Ogden</td>
+            <td class="px-3 py-2 text-right font-mono">$0–$25</td>
+            <td class="px-3 py-2 text-right font-mono">$0–$125</td>
+            <td class="px-3 py-2" style="color:var(--danger)">High (missing Part V checkbox or header triggers $25k notice)</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-semibold" style="color:var(--ink)">Dedicated Non-Res CPA</td>
+            <td class="px-3 py-2 text-right font-mono">$600–$950</td>
+            <td class="px-3 py-2 text-right font-mono">$3,000–$4,750</td>
+            <td class="px-3 py-2" style="color:var(--savings)">Low (CPA verifies Part IV/V capital ledger &amp; fax receipt)</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-semibold" style="color:var(--ink)">Managed Bundle (doola Total Compliance)</td>
+            <td class="px-3 py-2 text-right font-mono">$1,200–$1,999</td>
+            <td class="px-3 py-2 text-right font-mono">$6,000–$9,995</td>
+            <td class="px-3 py-2" style="color:var(--savings)">Low (includes RA, state renewal, bookkeeping + Form 5472)</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-semibold" style="color:var(--ink)">Boutique International Tax Firm</td>
+            <td class="px-3 py-2 text-right font-mono">$1,800–$3,000</td>
+            <td class="px-3 py-2 text-right font-mono">$9,000–$15,000</td>
+            <td class="px-3 py-2">Best for ECI, US payroll, or multi-entity foreign parent trees</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="text-xl font-bold" style="color:var(--ink)">
+      Mandatory Recordkeeping Checklist Under IRC § 6038A
+    </h2>
+    <p>
+      To avoid "substantially incomplete" rejections that the IRS treats identically to non-filing ($25,000 penalty), maintain a clean year-end ledger documenting every transfer between the LLC and its foreign owner:
+    </p>
+    <ul class="list-disc pl-5 space-y-1.5">
+      <li><strong style="color:var(--ink)">Formation &amp; RA Reimbursements:</strong> Exact USD amounts paid personally before the US LLC bank account opened.</li>
+      <li><strong style="color:var(--ink)">Capital Contributions &amp; Owner Draws:</strong> Dates, USD amounts, and wire/Wise references for every owner deposit or profit withdrawal.</li>
+      <li><strong style="color:var(--ink)">Foreign Tax ID &amp; Country of Residence:</strong> Required in Form 5472 Part II alongside the LLC's EIN, total assets, and date of organization.</li>
+      <li><strong style="color:var(--ink)">IRS Submission Proof:</strong> Retain dated IRS fax confirmation pages (855-887-7737) or certified mail tracking for at least 6 years.</li>
+    </ul>
+    <pre class="overflow-x-auto rounded-lg border p-3.5 font-mono text-xs" style="background:var(--surface);border-color:var(--border);color:var(--ink)">Annual Compliance Calendar (Calendar-Year Foreign-Owned Single-Member LLC):
+- Jan–Mar : Reconcile owner contributions/draws ledger &amp; state annual report
+- Apr 15  : Statutory deadline for Form 5472 + Pro-Forma 1120 (or file Form 7004)
+- Oct 15  : Extended final filing deadline (no further extensions available)</pre>
+    <p>
+      Estimate your multi-year penalty exposure interactively in our <a href="/form-5472-compliance-cost/" class="font-semibold underline" style="color:var(--highlight)">Form 5472 Compliance Cost Calculator</a> or compare turnkey annual compliance plans with <a href="/api/go?p=doola-formation" target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--highlight)">doola Formation &amp; Compliance</a> and <a href="/api/go?p=doola-pricing" target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--highlight)">doola Total Compliance Plans</a>.
+    </p>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="text-xl font-bold" style="color:var(--ink)">Form 5472 Non-Resident Compliance FAQs</h2>
+    {faqs.map((faq) => (
+      <details open class="rounded-lg border p-4" style="background:var(--surface);border-color:var(--border)">
+        <summary class="cursor-pointer font-semibold" style="color:var(--ink)">{faq.question}</summary>
+        <p class="mt-2">{faq.answer}</p>
+      </details>
+    ))}
+  </section>
+</GuideArticleLayout>

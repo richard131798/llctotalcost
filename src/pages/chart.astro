@@ -1,0 +1,293 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { LLC_STATES, getState5YrStatutory } from '../lib/llc-states-data';
+import { formatUsd } from '../lib/llc-engine';
+
+const rows = LLC_STATES.map((st) => ({
+  ...st,
+  fiveYearStatutory: getState5YrStatutory(st),
+})).sort((a, b) => a.fiveYearStatutory - b.fiveYearStatutory || a.name.localeCompare(b.name));
+
+const cheapest5 = rows.slice(0, 5);
+const priciest5 = [...rows].sort((a, b) => b.fiveYearStatutory - a.fiveYearStatutory).slice(0, 5);
+
+const faqs = [
+  {
+    question: 'How is the 5-Year Statutory Total calculated in this 51-jurisdiction table?',
+    answer:
+      'Every jurisdiction uses the exact formula: Formation Fee + (Annualized State Report or Franchise Tax × 5). Biennial reports (such as DC $300 every 2 years or Alaska $100 every 2 years) are normalized cleanly to their annual equivalent ($150/yr and $50/yr) so states can be compared apples-to-apples.',
+  },
+  {
+    question: 'Which US states allow anonymous LLC formation with member names omitted from public Articles?',
+    answer:
+      'Four jurisdictions in our 2026 matrix are categorized as Anonymous / High Privacy: New Mexico ($50 5-yr statutory), Wyoming ($400 5-yr statutory), Delaware ($1,610 5-yr statutory), and Nevada ($2,175 5-yr statutory). Note that banks and the IRS still collect beneficial ownership details privately.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: '2026 50-State + DC US LLC Statutory Fee Schedule',
+    numberOfItems: rows.length,
+    itemListElement: rows.map((st, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: `${st.name} LLC (${formatUsd(st.fiveYearStatutory)} 5-Yr Statutory)`,
+      url: `${SITE.url}/state/${st.slug}/`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: '50-State Fee Chart', item: `${SITE.url}/chart/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="50-State + DC LLC Fees & 5-Yr Cost Chart | LLCTotalCost"
+  description="Sortable 2026 Secretary of State LLC fee schedule for all 50 US states and DC: formation fee, annual report, 5-year total, foreign qualification, and CSV/JSON export."
+  canonical={`${SITE.url}/chart/`}
+  jsonLd={jsonLd}
+  authorSlug="daniel-morales"
+  reviewerSlug="miriam-cho"
+>
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 py-8 space-y-6">
+    <header class="space-y-2 border-b pb-5" style="border-color:var(--border)">
+      <div class="font-mono text-[11px] uppercase tracking-wider" style="color:var(--highlight)">
+        51 Jurisdictions Verified · 2026 Secretary of State Schedules
+      </div>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight" style="color:var(--ink)">
+        50-State + DC LLC Formation, Annual Report &amp; 5-Year Cost Matrix
+      </h1>
+      <p class="text-sm max-w-3xl" style="color:var(--muted)">
+        Sort and filter every US state plus District of Columbia by Day-1 formation fee, annualized state report/franchise tax, 5-year statutory total, foreign qualification cost, and public-record privacy tier. Export the complete dataset to CSV or JSON locally.
+      </p>
+    </header>
+
+    <!-- Quick Highlights Strip -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="registry-sheet p-4 space-y-2" style="border-left:4px solid var(--savings)">
+        <h2 class="text-sm font-bold" style="color:var(--ink)">Lowest 5-Year Statutory LLC States (2026)</h2>
+        <ul class="space-y-1 text-xs font-mono">
+          {cheapest5.map((st) => (
+            <li class="flex justify-between gap-2">
+              <a href={`/state/${st.slug}/`} class="underline font-sans font-semibold" style="color:var(--ink)">{st.name}</a>
+              <span style="color:var(--savings)">{formatUsd(st.fiveYearStatutory)} ({formatUsd(st.formationFee)} + {formatUsd(st.annualizedStateFee)}/yr)</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="registry-sheet p-4 space-y-2" style="border-left:4px solid var(--danger)">
+        <h2 class="text-sm font-bold" style="color:var(--ink)">Highest 5-Year Statutory LLC States (2026)</h2>
+        <ul class="space-y-1 text-xs font-mono">
+          {priciest5.map((st) => (
+            <li class="flex justify-between gap-2">
+              <a href={`/state/${st.slug}/`} class="underline font-sans font-semibold" style="color:var(--ink)">{st.name}</a>
+              <span style="color:var(--danger)">{formatUsd(st.fiveYearStatutory)} ({formatUsd(st.formationFee)} + {formatUsd(st.annualizedStateFee)}/yr)</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- Filter / Sort / Export Controls -->
+    <section class="registry-sheet p-4 space-y-4" data-track-sec="51-state-matrix">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+          <input
+            id="chart-search"
+            type="search"
+            placeholder="Filter state (e.g., Wyoming, Texas, CA)..."
+            aria-label="Filter jurisdictions by name or code"
+            class="reg-input px-3 py-1.5 max-w-xs"
+          />
+          <select id="chart-privacy" aria-label="Filter by privacy tier" class="reg-select px-2.5 py-1.5 w-auto">
+            <option value="all">All Privacy Tiers (51)</option>
+            <option value="Anonymous / High">Anonymous / High (4)</option>
+            <option value="Moderate">Moderate</option>
+            <option value="Public Member Roster">Public Member Roster</option>
+          </select>
+          <select id="chart-sort" aria-label="Sort jurisdictions" class="reg-select px-2.5 py-1.5 w-auto">
+            <option value="5yr-asc" selected>Sort: 5-Year Total (Low → High)</option>
+            <option value="5yr-desc">Sort: 5-Year Total (High → Low)</option>
+            <option value="form-asc">Sort: Formation Fee (Low → High)</option>
+            <option value="ann-asc">Sort: Annual Fee (Low → High)</option>
+            <option value="for-desc">Sort: Foreign Qual Fee (High → Low)</option>
+            <option value="name-asc">Sort: State Name (A → Z)</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-export-csv" class="rounded-md border px-3 py-1.5 text-xs font-semibold cursor-pointer" style="border-color:var(--border);background:var(--surface-alt);color:var(--ink)">
+            Export CSV
+          </button>
+          <button type="button" id="btn-export-json" class="ui-btn-primary px-3 py-1.5 text-xs font-bold cursor-pointer">
+            Export JSON
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs tabular-nums" id="matrix-table">
+          <thead>
+            <tr class="border-b font-mono text-[10px] uppercase tracking-wider" style="border-color:var(--border);color:var(--muted)">
+              <th class="py-2.5 pr-3">State / DC</th>
+              <th class="py-2.5 px-2 text-right">Formation</th>
+              <th class="py-2.5 px-2 text-right">Annual / Cadence</th>
+              <th class="py-2.5 px-2 text-right">5-Yr Statutory</th>
+              <th class="py-2.5 px-2 text-right">Foreign Qual.</th>
+              <th class="py-2.5 px-2">Privacy Tier</th>
+              <th class="py-2.5 pl-2">Key Statutory Note</th>
+            </tr>
+          </thead>
+          <tbody id="matrix-tbody" class="divide-y" style="border-color:var(--border)">
+            {rows.map((st) => (
+              <tr
+                data-name={st.name.toLowerCase()}
+                data-code={st.code.toLowerCase()}
+                data-privacy={st.privacyTier}
+                data-form={st.formationFee}
+                data-ann={st.annualizedStateFee}
+                data-5yr={st.fiveYearStatutory}
+                data-for={st.foreignQualFee}
+              >
+                <td class="py-2.5 pr-3 font-semibold whitespace-nowrap">
+                  <a href={`/state/${st.slug}/`} class="underline" style="color:var(--ink)">{st.name}</a>
+                  <span class="ml-1 font-mono text-[10px]" style="color:var(--muted)">{st.code}</span>
+                </td>
+                <td class="py-2.5 px-2 text-right font-mono">{formatUsd(st.formationFee)}</td>
+                <td class="py-2.5 px-2 text-right font-mono whitespace-nowrap">
+                  {formatUsd(st.annualFee)} <span class="text-[10px]" style="color:var(--muted)">({st.reportCadence})</span>
+                </td>
+                <td class="py-2.5 px-2 text-right font-mono font-bold" style={st.fiveYearStatutory <= 400 ? 'color:var(--savings)' : st.fiveYearStatutory >= 1600 ? 'color:var(--danger)' : 'color:var(--ink)'}>
+                  {formatUsd(st.fiveYearStatutory)}
+                </td>
+                <td class="py-2.5 px-2 text-right font-mono">{formatUsd(st.foreignQualFee)}</td>
+                <td class="py-2.5 px-2 whitespace-nowrap">
+                  <span class="font-mono text-[10px] px-1.5 py-0.5 rounded" style={st.privacyTier === 'Anonymous / High' ? 'background:var(--savings-soft);color:var(--savings)' : 'background:var(--surface-alt);color:var(--muted)'}>
+                    {st.privacyTier}
+                  </span>
+                </td>
+                <td class="py-2.5 pl-2 text-[11px] max-w-xs" style="color:var(--muted)">{st.statutoryTrap}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div id="matrix-count" class="text-xs font-mono" style="color:var(--muted)">Showing 51 of 51 jurisdictions.</div>
+    </section>
+
+    <!-- Context & FAQs -->
+    <section class="registry-sheet p-6 space-y-5 text-sm leading-relaxed" style="color:var(--muted)">
+      <div class="space-y-2">
+        <h2 class="text-lg font-bold" style="color:var(--ink)">How to Read the 51-Jurisdiction Statutory Fee Matrix</h2>
+        <p>
+          Statutory Secretary of State fees are only the baseline layer. Before choosing a state from this table, plug your formation state and physical operating state into our <a href="/" class="font-semibold underline" style="color:var(--highlight)">5-Year US LLC Cost Calculator</a> to check for Foreign LLC double-registration costs (up to $750 in Texas and South Dakota) and non-resident <a href="/form-5472-compliance-cost/" class="font-semibold underline" style="color:var(--highlight)">Form 5472 compliance expenses</a>. Comparing top remote states? See our <a href="/wyoming-vs-delaware-vs-new-mexico/" class="font-semibold underline" style="color:var(--highlight)">Wyoming vs. Delaware vs. New Mexico calculator</a> or <a href="/resources/cheapest-states-to-form-and-maintain-an-llc-5-year-audit/" class="font-semibold underline" style="color:var(--highlight)">5-Year Cheapest States Audit</a>.
+        </p>
+      </div>
+      <div class="space-y-3">
+        <h2 class="text-lg font-bold" style="color:var(--ink)">50-State LLC Fee Schedule FAQs</h2>
+        {faqs.map((faq) => (
+          <details open class="rounded-lg border p-4" style="background:var(--surface-alt);border-color:var(--border)">
+            <summary class="cursor-pointer font-semibold" style="color:var(--ink)">{faq.question}</summary>
+            <p class="mt-2">{faq.answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <script>
+    import { LLC_STATES, getState5YrStatutory } from '../lib/llc-states-data';
+
+    const elSearch = document.getElementById('chart-search') as HTMLInputElement;
+    const elPrivacy = document.getElementById('chart-privacy') as HTMLSelectElement;
+    const elSort = document.getElementById('chart-sort') as HTMLSelectElement;
+    const tbody = document.getElementById('matrix-tbody') as HTMLTableSectionElement;
+    const countEl = document.getElementById('matrix-count') as HTMLElement;
+
+    const allRows = Array.from(tbody.querySelectorAll<HTMLTableRowElement>('tr'));
+
+    function applyFilterSort() {
+      const q = elSearch.value.trim().toLowerCase();
+      const priv = elPrivacy.value;
+      const sortBy = elSort.value;
+
+      const visible = allRows.filter((tr) => {
+        const name = tr.dataset.name || '';
+        const code = tr.dataset.code || '';
+        const rowPriv = tr.dataset.privacy || '';
+        const matchQ = !q || name.includes(q) || code.includes(q);
+        const matchP = priv === 'all' || rowPriv === priv;
+        tr.style.display = matchQ && matchP ? '' : 'none';
+        return matchQ && matchP;
+      });
+
+      const num = (tr: HTMLTableRowElement, k: string) => Number(tr.dataset[k] || 0);
+      visible.sort((a, b) => {
+        if (sortBy === '5yr-asc') return num(a, '5yr') - num(b, '5yr');
+        if (sortBy === '5yr-desc') return num(b, '5yr') - num(a, '5yr');
+        if (sortBy === 'form-asc') return num(a, 'form') - num(b, 'form');
+        if (sortBy === 'ann-asc') return num(a, 'ann') - num(b, 'ann');
+        if (sortBy === 'for-desc') return num(b, 'for') - num(a, 'for');
+        return (a.dataset.name || '').localeCompare(b.dataset.name || '');
+      });
+
+      visible.forEach((tr) => tbody.appendChild(tr));
+      countEl.textContent = `Showing ${visible.length} of ${allRows.length} jurisdictions.`;
+    }
+
+    function downloadFile(filename: string, content: string, mime: string) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    document.getElementById('btn-export-csv')?.addEventListener('click', () => {
+      const header = ['Code', 'State', 'FormationFeeUSD', 'AnnualFeeUSD', 'Cadence', 'AnnualizedStateFeeUSD', 'FiveYearStatutoryUSD', 'ForeignQualFeeUSD', 'PrivacyTier', 'ProcessingDays', 'StatuteRef'];
+      const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [
+        header.join(','),
+        ...LLC_STATES.map((s) =>
+          [s.code, s.name, s.formationFee, s.annualFee, s.reportCadence, s.annualizedStateFee, getState5YrStatutory(s), s.foreignQualFee, s.privacyTier, s.processingDays, s.statuteRef]
+            .map(esc)
+            .join(',')
+        ),
+      ];
+      downloadFile('llctotalcost-2026-51-jurisdictions.csv', lines.join('\n'), 'text/csv;charset=utf-8');
+    });
+
+    document.getElementById('btn-export-json')?.addEventListener('click', () => {
+      const payload = {
+        source: 'https://llctotalcost.com/chart/',
+        asOf: '2026-12-24',
+        count: LLC_STATES.length,
+        jurisdictions: LLC_STATES.map((s) => ({ ...s, fiveYearStatutory: getState5YrStatutory(s) })),
+      };
+      downloadFile('llctotalcost-2026-51-jurisdictions.json', JSON.stringify(payload, null, 2), 'application/json');
+    });
+
+    elSearch.addEventListener('input', applyFilterSort);
+    elPrivacy.addEventListener('change', applyFilterSort);
+    elSort.addEventListener('change', applyFilterSort);
+  </script>
+</BaseLayout>

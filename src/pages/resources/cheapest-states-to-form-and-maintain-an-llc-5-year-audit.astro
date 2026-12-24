@@ -1,0 +1,121 @@
+---
+import GuideArticleLayout from '../../layouts/GuideArticleLayout.astro';
+import { LLC_STATES, getState5YrStatutory } from '../../lib/llc-states-data';
+import { formatUsd } from '../../lib/llc-engine';
+
+const sorted = LLC_STATES.map((s) => ({ ...s, fiveYr: getState5YrStatutory(s) })).sort(
+  (a, b) => a.fiveYr - b.fiveYr || a.name.localeCompare(b.name)
+);
+const top10Cheap = sorted.slice(0, 10);
+const top6Expensive = [...sorted].sort((a, b) => b.fiveYr - a.fiveYr).slice(0, 6);
+
+const faqs = [
+  {
+    question: 'Why does Montana ($35 formation) rank behind New Mexico ($50) over 5 years?',
+    answer:
+      'Montana charges the lowest Day-1 filing fee in the US ($35), but adds a $20 Annual Report every year ($35 + 5 × $20 = $135 over 5 years). New Mexico and Missouri charge $50 once and $0 ongoing annual reports, finishing $85 cheaper over 5 years.',
+  },
+  {
+    question: 'Does Texas really cost $300 total over 5 years despite no annual fee?',
+    answer:
+      'Yes, for LLCs below the $2.47 million annual Texas Franchise Tax No-Tax-Due threshold. Texas charges a steep $300 upfront Certificate of Formation fee and $0 annual franchise tax below $2.47M, though every LLC must still submit a $0 Public Information Report every May 15.',
+  },
+];
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+};
+---
+
+<GuideArticleLayout
+  title="Cheapest States for an LLC (5-Year Audit) | LLCTotalCost"
+  description="2026 5-year statutory LLC cost audit across all 50 US states and DC: New Mexico ($50) and Missouri ($50) lead while California ($4,070) and Massachusetts ($3,000) top the high-cost list."
+  eyebrow="51-Jurisdiction Statutory Audit"
+  answerHeading="Direct Verdict: Cheapest vs. Most Expensive US LLC States Over 5 Years"
+  answerFirst="Auditing all 50 US states and DC over a full 5-year operating horizon reveals an 81× spread in statutory Secretary of State fees. New Mexico ($50), Missouri ($50), and Arizona ($50, free online publication in Maricopa/Pima counties) tie as the cheapest 5-year LLC states, while California ($4,070), Massachusetts ($3,000), Nevada ($2,175), Tennessee ($1,800), and Delaware ($1,610) carry the highest 5-year statutory burdens."
+  authorSlug="daniel-morales"
+  reviewerSlug="miriam-cho"
+  datePublished="2026-12-24"
+  dateModified="2026-12-24"
+  jsonLd={[faqLd]}
+  pillar={{ title: '50-State + DC LLC Fee Matrix', href: '/chart/' }}
+  relatedTools={[
+    { title: '51-State Sortable Fee Matrix (CSV/JSON)', href: '/chart/', desc: 'Filter all 51 jurisdictions by fee and privacy tier.' },
+    { title: 'US LLC 5-Year Cost Configurator', href: '/', desc: 'Add RA, bookkeeping, and Foreign LLC trap checks.' },
+  ]}
+  relatedGuides={[
+    { title: 'California $800 Tax & Foreign LLC Trap', href: '/resources/california-800-llc-franchise-tax-and-foreign-llc-trap/', desc: 'Why home-state residents should rarely form out-of-state.' },
+    { title: 'WY vs DE vs NM Non-Resident Guide', href: '/resources/wyoming-vs-delaware-vs-new-mexico-non-resident-llc/', desc: 'Choosing among the top 3 anonymous remote states.' },
+  ]}
+>
+  <section class="space-y-3">
+    <h2 class="text-xl font-bold" style="color:var(--ink)">
+      Top 10 Cheapest US LLC States Ranked by 5-Year Statutory Cost (2026)
+    </h2>
+    <p>
+      Ranking states strictly by 5-year statutory cost (<code class="font-mono">Formation + 5 × Annualized Report</code>) corrects the distortion caused by cheap Day-1 filing fees paired with aggressive annual franchise taxes.
+    </p>
+    <div class="overflow-x-auto rounded-lg border" style="border-color:var(--border);background:var(--surface)">
+      <table class="w-full text-left text-xs tabular-nums">
+        <thead>
+          <tr class="border-b font-mono text-[10px] uppercase" style="border-color:var(--border);color:var(--muted)">
+            <th class="px-3 py-2.5">Rank &amp; State</th>
+            <th class="px-3 py-2.5 text-right">Formation</th>
+            <th class="px-3 py-2.5 text-right">Annualized</th>
+            <th class="px-3 py-2.5 text-right">5-Yr Statutory</th>
+            <th class="px-3 py-2.5">Privacy Tier</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y" style="border-color:var(--border)">
+          {top10Cheap.map((st, idx) => (
+            <tr>
+              <td class="px-3 py-2 font-semibold" style="color:var(--ink)">
+                #{idx + 1}{' '}
+                <a href={`/state/${st.slug}/`} class="underline" style="color:var(--highlight)">{st.name}</a>
+              </td>
+              <td class="px-3 py-2 text-right font-mono">{formatUsd(st.formationFee)}</td>
+              <td class="px-3 py-2 text-right font-mono">{formatUsd(st.annualizedStateFee)}/yr</td>
+              <td class="px-3 py-2 text-right font-mono font-bold" style="color:var(--savings)">{formatUsd(st.fiveYr)}</td>
+              <td class="px-3 py-2">{st.privacyTier}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="text-xl font-bold" style="color:var(--ink)">
+      6 Most Expensive US LLC States Over 5 Years (Sticker-Price Traps Exposed)
+    </h2>
+    <p>
+      Notice how several of the costliest states advertise deceptively low initial filing fees while extracting thousands in mandatory annual taxes:
+    </p>
+    <ul class="list-disc pl-5 space-y-2">
+      {top6Expensive.map((st) => (
+        <li>
+          <strong style="color:var(--ink)"><a href={`/state/${st.slug}/`} class="underline" style="color:var(--danger)">{st.name} ({formatUsd(st.fiveYr)} over 5 years)</a>:</strong> {formatUsd(st.formationFee)} upfront + {formatUsd(st.annualizedStateFee)}/yr statutory. {st.statutoryTrap}
+        </li>
+      ))}
+    </ul>
+    <p>
+      Remember the golden rule for US residents: never form in a cheap out-of-state jurisdiction like New Mexico or Wyoming if you physically operate in a high-fee home state. Check our <a href="/resources/california-800-llc-franchise-tax-and-foreign-llc-trap/" class="font-semibold underline" style="color:var(--highlight)">Foreign LLC Qualification Trap guide</a> or compare all 51 states side-by-side in the <a href="/chart/" class="font-semibold underline" style="color:var(--highlight)">50-State + DC Fee Matrix</a>. Ready to launch as a remote or non-US founder? Compare <a href="/api/go?p=doola-formation" target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--highlight)">doola Formation</a> or grab DIY state templates via <a href="/api/go?p=uslegalforms-llc" target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--highlight)">US Legal Forms</a>.
+    </p>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="text-xl font-bold" style="color:var(--ink)">5-Year Cheapest LLC States Audit FAQs</h2>
+    {faqs.map((faq) => (
+      <details open class="rounded-lg border p-4" style="background:var(--surface);border-color:var(--border)">
+        <summary class="cursor-pointer font-semibold" style="color:var(--ink)">{faq.question}</summary>
+        <p class="mt-2">{faq.answer}</p>
+      </details>
+    ))}
+  </section>
+</GuideArticleLayout>

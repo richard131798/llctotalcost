@@ -1,0 +1,159 @@
+---
+import GuideArticleLayout from '../../layouts/GuideArticleLayout.astro';
+import { SITE } from '../../config/site';
+
+const faqs = [
+  {
+    question: 'Does Wyoming or New Mexico save more money for a non-US SaaS founder over 5 years?',
+    answer:
+      'New Mexico saves $350 more in pure state fees over 5 years ($50 vs. $400 in Wyoming) because New Mexico charges $0 annual reports. However, both states require identical federal IRS Form 5472 filing (~$800/yr CPA) and a commercial Registered Agent ($49–$125/yr), so total 5-year all-in costs differ by less than 7% ($4,750 vs. $5,100).',
+  },
+  {
+    question: 'Will Stripe or Mercury reject a New Mexico LLC compared to Wyoming or Delaware?',
+    answer:
+      'No. US fintech banks (Mercury, Relay) and Stripe underwrite primarily on verifiable beneficial ownership, a valid IRS EIN letter (CP 575 / 147C), a clean US business mailing address, and a compliant commercial website rather than preferring Delaware over Wyoming or New Mexico.',
+  },
+];
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+};
+---
+
+<GuideArticleLayout
+  title="WY vs DE vs NM Non-Resident LLC Cost Guide | LLCTotalCost"
+  description="Detailed 2026 comparison of Wyoming ($400), Delaware ($1,610), and New Mexico ($50) 5-year LLC costs, anonymous privacy, banking, and VC C-Corp caveats."
+  eyebrow="Non-Resident Entity Research"
+  answerHeading="Direct Verdict: Wyoming vs. Delaware vs. New Mexico Over 5 Years"
+  answerFirst="For 90% of bootstrapped non-US founders in 2026, Wyoming ($400 5-year statutory: $100 formation + $60/yr) is the best balanced LLC state thanks to anonymous filings and explicit single-member charging-order law. New Mexico ($50 total, $0/yr) wins strictly on minimal fixed overhead. Delaware ($1,610 total: $110 + $300/yr) makes sense only if raising institutional VC, in which case you should incorporate directly as a Delaware C-Corp rather than an LLC."
+  authorSlug="daniel-morales"
+  reviewerSlug="miriam-cho"
+  datePublished="2026-12-24"
+  dateModified="2026-12-24"
+  jsonLd={[faqLd]}
+  pillar={{ title: 'US LLC 5-Year Cost Calculator', href: '/' }}
+  relatedTools={[
+    { title: 'WY vs DE vs NM Interactive Calculator', href: '/wyoming-vs-delaware-vs-new-mexico/', desc: 'Test RA, CPA, and VC scenarios live.' },
+    { title: 'Non-Resident US LLC Cost Planner', href: '/non-resident-llc-cost/', desc: 'Model EIN, US address, and Form 5472 budgets.' },
+  ]}
+  relatedGuides={[
+    { title: 'IRS Form 5472 Compliance Cost Guide', href: '/resources/irs-form-5472-non-resident-llc-compliance-cost/', desc: 'Avoid the $25,000 IRC § 6038A late penalty.' },
+    { title: '5-Year Cheapest LLC States Audit', href: '/resources/cheapest-states-to-form-and-maintain-an-llc-5-year-audit/', desc: 'All 51 US jurisdictions ranked by 5-year cost.' },
+  ]}
+>
+  <section class="space-y-3">
+    <h2 class="text-xl font-bold" style="color:var(--ink)">
+      5-Year Statutory &amp; All-In Cost Comparison: New Mexico vs. Wyoming vs. Delaware
+    </h2>
+    <p>
+      Many non-US founders pick Delaware purely because famous Silicon Valley startups incorporate there. That habit creates an immediate $1,210 five-year state tax surcharge compared to Wyoming and a $1,560 surcharge compared to New Mexico, with zero federal tax benefit for a solo remote business.
+    </p>
+    <div class="overflow-x-auto rounded-lg border" style="border-color:var(--border);background:var(--surface)">
+      <table class="w-full text-left text-xs tabular-nums">
+        <thead>
+          <tr class="border-b font-mono text-[10px] uppercase" style="border-color:var(--border);color:var(--muted)">
+            <th class="px-3 py-2.5">Metric (2026 Verified)</th>
+            <th class="px-3 py-2.5 text-right">New Mexico</th>
+            <th class="px-3 py-2.5 text-right">Wyoming</th>
+            <th class="px-3 py-2.5 text-right">Delaware</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y" style="border-color:var(--border)">
+          <tr>
+            <td class="px-3 py-2 font-semibold" style="color:var(--ink)">Initial Formation Fee</td>
+            <td class="px-3 py-2 text-right font-mono">$50</td>
+            <td class="px-3 py-2 text-right font-mono">$100</td>
+            <td class="px-3 py-2 text-right font-mono">$110</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-semibold" style="color:var(--ink)">Annual State Report / Tax</td>
+            <td class="px-3 py-2 text-right font-mono" style="color:var(--savings)">$0/yr (None)</td>
+            <td class="px-3 py-2 text-right font-mono">$60/yr</td>
+            <td class="px-3 py-2 text-right font-mono" style="color:var(--danger)">$300/yr</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-semibold" style="color:var(--ink)">5-Year Statutory Total</td>
+            <td class="px-3 py-2 text-right font-mono font-bold">$50</td>
+            <td class="px-3 py-2 text-right font-mono font-bold">$400</td>
+            <td class="px-3 py-2 text-right font-mono font-bold">$1,610</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-semibold" style="color:var(--ink)">5-Yr All-In (Managed RA $125 + CPA $800 + Domain $15)</td>
+            <td class="px-3 py-2 text-right font-mono">$4,750</td>
+            <td class="px-3 py-2 text-right font-mono">$5,100</td>
+            <td class="px-3 py-2 text-right font-mono">$6,310</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-semibold" style="color:var(--ink)">Public Registry Privacy</td>
+            <td class="px-3 py-2 text-right">Anonymous</td>
+            <td class="px-3 py-2 text-right">Anonymous</td>
+            <td class="px-3 py-2 text-right">Anonymous</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-semibold" style="color:var(--ink)">Late Annual Penalty</td>
+            <td class="px-3 py-2 text-right font-mono">N/A ($0)</td>
+            <td class="px-3 py-2 text-right font-mono">Admin dissolution (60d)</td>
+            <td class="px-3 py-2 text-right font-mono">$200 + 1.5%/mo</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Inspect the full state fee sheets for <a href={`/state/wyoming/`} class="font-semibold underline" style="color:var(--highlight)">Wyoming</a>, <a href={`/state/new-mexico/`} class="font-semibold underline" style="color:var(--highlight)">New Mexico</a>, and <a href={`/state/delaware/`} class="font-semibold underline" style="color:var(--highlight)">Delaware</a>, or run custom RA and bookkeeping tiers in the <a href="/wyoming-vs-delaware-vs-new-mexico/" class="font-semibold underline" style="color:var(--highlight)">WY vs. DE vs. NM Calculator</a>.
+    </p>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="text-xl font-bold" style="color:var(--ink)">
+      Why Non-US Founders Should Not Form a Delaware LLC for Venture Capital
+    </h2>
+    <p>
+      The most expensive mistake international startup founders make is forming a Delaware LLC in Year 1 because they hope to apply to Y Combinator or raise from US angels later. US institutional venture funds operate as partnerships with tax-exempt limited partners (endowments and pension funds) that face Unrelated Business Taxable Income (UBTI) penalties if they invest in pass-through LLCs.
+    </p>
+    <ul class="list-disc pl-5 space-y-1.5">
+      <li><strong style="color:var(--ink)">Conversion Cost:</strong> Converting a Delaware LLC to a Delaware C-Corp via statutory conversion (8 Del. C. § 265) typically costs $1,500 to $4,500 in startup attorney fees, a new EIN in many structures, and re-papering Stripe and bank accounts.</li>
+      <li><strong style="color:var(--ink)">Clean Rule:</strong> Bootstrapping SaaS, agency, consulting, or e-commerce profits? Form a Wyoming or New Mexico LLC. Raising priced equity or SAFE notes within 12 to 18 months? Incorporate directly as a Delaware C-Corp.</li>
+    </ul>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="text-xl font-bold" style="color:var(--ink)">
+      Matched Non-Resident Formation &amp; IRS Form 5472 Compliance Workflow
+    </h2>
+    <p>
+      Regardless of whether you choose Wyoming or New Mexico, every foreign-owned single-member LLC must maintain a commercial Registered Agent in that state and file IRS Form 5472 + Pro-Forma Form 1120 every April 15 (<strong style="color:var(--danger)">$25,000 IRC § 6038A late penalty</strong>).
+    </p>
+    <pre class="overflow-x-auto rounded-lg border p-3.5 font-mono text-xs" style="background:var(--surface);border-color:var(--border);color:var(--ink)">WY 5-Yr Total = $100 + 5 × ($60 state + $125 RA + $800 CPA 5472 + $15 domain) = $5,100
+NM 5-Yr Total =  $50 + 5 × ( $0 state + $125 RA + $800 CPA 5472 + $15 domain) = $4,750
+DE 5-Yr Total = $110 + 5 × ($300 state + $125 RA + $800 CPA 5472 + $15 domain) = $6,310</pre>
+    <div class="rounded-lg border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="background:var(--surface);border-color:var(--border)">
+      <div class="text-xs">
+        <strong style="color:var(--ink)">Compare Turnkey Formation + Form 5472 Bundles:</strong> Review bundled EIN, Registered Agent, and April 15 Form 5472 filing before deciding between DIY and managed setup.
+      </div>
+      <div class="flex flex-wrap gap-2 shrink-0">
+        <a href="/api/go?p=doola-formation" target="_blank" rel="sponsored nofollow noopener" class="ui-btn-highlight px-3 py-1.5 text-xs font-bold whitespace-nowrap">
+          doola Formation →
+        </a>
+        <a href="/api/go?p=uslegalforms-llc" target="_blank" rel="sponsored nofollow noopener" class="rounded-md border px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+          US Legal Forms
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="text-xl font-bold" style="color:var(--ink)">Non-Resident WY vs. DE vs. NM Research FAQs</h2>
+    {faqs.map((faq) => (
+      <details open class="rounded-lg border p-4" style="background:var(--surface);border-color:var(--border)">
+        <summary class="cursor-pointer font-semibold" style="color:var(--ink)">{faq.question}</summary>
+        <p class="mt-2">{faq.answer}</p>
+      </details>
+    ))}
+  </section>
+</GuideArticleLayout>

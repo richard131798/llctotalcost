@@ -1,0 +1,164 @@
+@import "tailwindcss";
+@import "@mf/core/astro/components-tailwind.css";
+
+@layer base {
+  :root {
+    --bg: #F4F7FA;
+    --surface: #FFFFFF;
+    --surface-alt: #EAF0F6;
+    --ink: #0F2942;
+    --muted: #4B6075;
+    --accent: #0F2942;
+    --accent-ink: #FFFFFF;
+    --highlight: #0284C7;
+    --highlight-soft: #E0F2FE;
+    --danger: #C2410C;
+    --danger-soft: #FFF1EB;
+    --savings: #0F766E;
+    --savings-soft: #E6F7F5;
+    --border: #D5E0EC;
+    --radius: 10px;
+    --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-display: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Backwards-compatible aliases */
+    --bg-ivory: var(--bg);
+    --bg-paper: var(--surface);
+    --ink-primary: var(--ink);
+    --ink-muted: var(--muted);
+    --accent-sage: var(--savings);
+    --accent-gold: var(--highlight);
+    --border-warm: var(--border);
+  }
+
+  html.dark {
+    --bg: #0A131C;
+    --surface: #101D2A;
+    --surface-alt: #162636;
+    --ink: #EAF2FA;
+    --muted: #93A9BF;
+    --accent: #38BDF8;
+    --accent-ink: #08121B;
+    --highlight: #38BDF8;
+    --highlight-soft: #0E2A3F;
+    --danger: #FB923C;
+    --danger-soft: #31190E;
+    --savings: #2DD4BF;
+    --savings-soft: #0C2E2B;
+    --border: #223548;
+  }
+
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, .font-display, .font-serif-display {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.registry-sheet, .ui-card, .paper-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 2px rgba(15, 41, 66, 0.05);
+}
+
+.registry-sheet-alt {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.ui-btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: var(--radius);
+  transition: filter 160ms ease, transform 180ms var(--ease-spring);
+}
+
+.ui-btn-primary:hover {
+  filter: brightness(1.08);
+}
+
+.ui-btn-highlight {
+  background: var(--highlight);
+  color: #FFFFFF;
+  border-radius: var(--radius);
+  transition: filter 160ms ease, transform 180ms var(--ease-spring);
+}
+
+.ui-btn-highlight:hover {
+  filter: brightness(0.93);
+}
+
+.spring-press {
+  transition: transform 200ms var(--ease-spring), filter 160ms ease, background-color 160ms ease;
+}
+
+.spring-press:active {
+  transform: scale(0.97);
+}
+
+/* Maritime Registry Sidebar Configurator Grid */
+.configurator-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .configurator-grid {
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+}
+
+/* Clean form controls across light & dark */
+.reg-input,
+.reg-select {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  width: 100%;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.reg-input:focus,
+.reg-select:focus {
+  outline: none;
+  border-color: var(--highlight);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--highlight) 20%, transparent);
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+@media print {
+  header, footer, nav, .no-print, button, select, input[type="search"] {
+    display: none !important;
+  }
+  html, body {
+    background: #FFFFFF !important;
+    color: #0F2942 !important;
+  }
+}

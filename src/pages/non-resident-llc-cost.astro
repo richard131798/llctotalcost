@@ -1,0 +1,367 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { LLC_STATES } from '../lib/llc-states-data';
+import { calculateNonResidentCompliance, formatUsd } from '../lib/llc-engine';
+
+const initialNr = calculateNonResidentCompliance({
+  formationState: 'WY',
+  entityStructure: 'single-member-disregarded',
+  serviceTier: 'cpa-5472-bundle',
+  hasUsBankAndItin: false,
+  reportableTransactionCount: 8,
+});
+
+const faqs = [
+  {
+    question: 'Do non-US founders pay US federal income tax on a Wyoming or New Mexico LLC?',
+    answer:
+      'If a foreign-owned single-member LLC has no US-based employees, no dependent US agents, and no US physical office or inventory creating Effectively Connected Income (ECI), foreign-source services or SaaS income is generally not subject to US federal income tax. However, the LLC MUST still file IRS Form 5472 and Pro-Forma Form 1120 every year to report owner transfers.',
+  },
+  {
+    question: 'Can a non-US resident get a US EIN without an SSN or ITIN?',
+    answer:
+      'Yes. Foreign owners complete IRS Form SS-4 writing "Foreign" on Line 7b and fax or call the IRS International EIN unit (267-941-1099). Processing typically takes 4 to 15 business days via fax DIY ($0 IRS fee) or can be handled through a formation service ($150–$197 bundled).',
+  },
+  {
+    question: 'Why do non-US founders need a commercial US business address in addition to a Registered Agent?',
+    answer:
+      'A Registered Agent address only receives statutory service of process and Secretary of State mail. US fintech banks (such as Mercury and Relay) and payment gateways (Stripe) require a distinct US business mailing address or lease/utility verification for KYC onboarding, adding roughly $10/month ($120/yr) if not bundled.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Non-Resident US LLC Cost Calculator',
+    url: `${SITE.url}/non-resident-llc-cost/`,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any (Browser-Based)',
+    offers: { '@type': 'Offer', price: '0.00', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Non-Resident LLC Cost', item: `${SITE.url}/non-resident-llc-cost/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Non-Resident US LLC Cost Calculator (2026) | LLCTotalCost"
+  description="Budget Year-1 and 5-year costs for a foreign-owned US LLC: state filing, mandatory Registered Agent, EIN without SSN, US address, and Form 5472 / 1065 CPA fees."
+  canonical={`${SITE.url}/non-resident-llc-cost/`}
+  jsonLd={jsonLd}
+  authorSlug="daniel-morales"
+  reviewerSlug="miriam-cho"
+>
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 py-8 space-y-8">
+    <header class="space-y-2 border-b pb-5" style="border-color:var(--border)">
+      <div class="font-mono text-[11px] uppercase tracking-wider" style="color:var(--highlight)">
+        Foreign-Owned US Entity Planner · No SSN Required
+      </div>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight" style="color:var(--ink)">
+        Non-Resident US LLC Cost &amp; Annual Compliance Calculator
+      </h1>
+      <p class="text-sm max-w-3xl" style="color:var(--muted)">
+        Model realistic Year-1 launch cash and 5-year maintenance budgets for international founders forming a US LLC from outside the United States, including mandatory Registered Agent, EIN procurement, US mailing address, and IRS Form 5472 or Form 1065 tax filings.
+      </p>
+    </header>
+
+    <section class="configurator-grid" data-track-sec="non-resident-tool">
+      <aside class="registry-sheet p-4 space-y-4">
+        <div class="font-mono text-[11px] font-bold uppercase tracking-wider border-b pb-2" style="border-color:var(--border);color:var(--ink)">
+          Non-Resident Setup
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="nr-state" class="block text-xs font-semibold" style="color:var(--ink)">Formation State</label>
+          <select id="nr-state" class="reg-select px-2.5 py-2">
+            {LLC_STATES.map((st) => (
+              <option value={st.code} selected={st.code === 'WY'}>
+                {st.name} (${st.formationFee} + ${st.annualizedStateFee}/yr)
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="nr-structure" class="block text-xs font-semibold" style="color:var(--ink)">Ownership Structure</label>
+          <select id="nr-structure" class="reg-select px-2.5 py-2">
+            <option value="single-member-disregarded" selected>Single-Member Disregarded LLC (Form 5472)</option>
+            <option value="multi-member-partnership">Multi-Member LLC Partnership (Form 1065 + K-1)</option>
+          </select>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="nr-tier" class="block text-xs font-semibold" style="color:var(--ink)">Formation &amp; Compliance Service Tier</label>
+          <select id="nr-tier" class="reg-select px-2.5 py-2">
+            <option value="diy-ein-only">DIY State Portal + Fax SS-4 + Budget RA ($49/yr)</option>
+            <option value="cpa-5472-bundle" selected>Managed RA ($125) + Specialist CPA Tax Filing</option>
+            <option value="full-managed-bundle">Turnkey All-in-One Formation + Compliance Bundle</option>
+          </select>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="nr-tx" class="block text-xs font-semibold" style="color:var(--ink)">Annual Owner / Affiliate Transfers</label>
+          <input id="nr-tx" type="number" min="1" max="200" value="8" class="reg-input px-2.5 py-2 font-mono" />
+          <p class="text-[11px]" style="color:var(--muted)">Over 25 reportable transfers/yr adds $250/yr CPA reconciliation.</p>
+        </div>
+
+        <label class="flex items-start gap-2 rounded-md border p-2.5 text-xs cursor-pointer" style="border-color:var(--border);background:var(--surface-alt)">
+          <input type="checkbox" id="nr-addr" class="mt-0.5" />
+          <span style="color:var(--ink)">I already have a compliant US business address ($0 extra)</span>
+        </label>
+      </aside>
+
+      <div class="space-y-4 min-w-0">
+        <!-- 3 KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="registry-sheet p-4 space-y-1">
+            <div class="font-mono text-[10px] uppercase tracking-wider font-semibold" style="color:var(--muted)">Year-1 Launch Budget</div>
+            <div id="nr-yr1" class="font-mono text-2xl font-bold tabular-nums" style="color:var(--ink)">{formatUsd(initialNr.year1Total)}</div>
+            <div class="text-[11px]" style="color:var(--muted)">State + RA + EIN + Address + IRS Filing</div>
+          </div>
+          <div class="registry-sheet p-4 space-y-1">
+            <div class="font-mono text-[10px] uppercase tracking-wider font-semibold" style="color:var(--muted)">Annual Recurring (Y2–Y5)</div>
+            <div id="nr-ann" class="font-mono text-2xl font-bold tabular-nums" style="color:var(--highlight)">{formatUsd(initialNr.annualRecurring)}/yr</div>
+            <div class="text-[11px]" style="color:var(--muted)">Ongoing state + RA + tax compliance</div>
+          </div>
+          <div class="registry-sheet p-4 space-y-1" style="background:var(--danger-soft);border-color:var(--danger)">
+            <div class="font-mono text-[10px] uppercase tracking-wider font-semibold" style="color:var(--danger)">Missed-Return IRS Penalty</div>
+            <div id="nr-pen" class="font-mono text-2xl font-bold tabular-nums" style="color:var(--danger)">{formatUsd(initialNr.statutoryPenaltyPerMissedYear)}</div>
+            <div id="nr-ratio" class="text-[11px] font-mono" style="color:var(--ink)">Compliance = {initialNr.complianceRatioPct}% of 1 penalty</div>
+          </div>
+        </div>
+
+        <!-- Inline SVG Stacked Breakdown Chart -->
+        <div class="registry-sheet p-4 space-y-2">
+          <h2 class="text-sm font-bold" style="color:var(--ink)">Non-Resident Year-1 Cost Stack Visualization</h2>
+          <svg id="nr-stack-svg" viewBox="0 0 640 115" class="w-full h-auto block" role="img" aria-label="Non-Resident US LLC Year-1 Cost Stack Breakdown"></svg>
+        </div>
+
+        <!-- Affiliate Formation Stack -->
+        <div class="registry-sheet p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="border-left:4px solid var(--highlight)">
+          <div class="space-y-0.5">
+            <div class="text-xs font-bold" style="color:var(--ink)">Turnkey Non-Resident Formation + EIN + Form 5472 Filing</div>
+            <p class="text-[11px]" style="color:var(--muted)">Avoid faxing Form SS-4 manually or risking a $25,000 Form 5472 rejection.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <a href="/api/go?p=doola-formation" target="_blank" rel="sponsored nofollow noopener" class="ui-btn-highlight px-3 py-1.5 text-xs font-bold whitespace-nowrap">
+              doola Formation + 5472 →
+            </a>
+            <a href="/api/go?p=namecheap-llc-domains" target="_blank" rel="sponsored nofollow noopener" class="rounded-md border px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap" style="border-color:var(--border);background:var(--surface-alt);color:var(--ink)">
+              Bank-Ready Domain
+            </a>
+          </div>
+        </div>
+
+        <!-- Itemized Non-Resident Table + Required Forms Checklist -->
+        <div class="registry-sheet p-4 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold" style="color:var(--ink)">5-Year Non-Resident Compliance Cost Table</h2>
+            <button type="button" id="nr-copy" class="rounded-md border px-2.5 py-1 text-xs font-semibold cursor-pointer" style="border-color:var(--border);background:var(--surface-alt);color:var(--ink)">
+              Copy Budget (MD)
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs tabular-nums">
+              <thead>
+                <tr class="border-b font-mono text-[10px] uppercase" style="border-color:var(--border);color:var(--muted)">
+                  <th class="py-2 pr-2">Line Item</th>
+                  <th class="py-2 px-2 text-right">Year 1</th>
+                  <th class="py-2 px-2 text-right">Annual (Y2–5)</th>
+                  <th class="py-2 pl-2 text-right">5-Year Total</th>
+                </tr>
+              </thead>
+              <tbody id="nr-tbody" class="divide-y" style="border-color:var(--border)"></tbody>
+            </table>
+          </div>
+
+          <div class="border-t pt-3 space-y-2" style="border-color:var(--border)">
+            <h3 class="text-xs font-bold uppercase tracking-wider" style="color:var(--ink)">Mandatory Federal Filings Checklist</h3>
+            <ul id="nr-forms" class="list-disc pl-5 space-y-1 text-xs" style="color:var(--muted)">
+              {initialNr.requiredIrsForms.map((f) => <li>{f}</li>)}
+            </ul>
+          </div>
+          <span id="nr-toast" class="text-xs font-mono font-semibold" style="color:var(--savings)"></span>
+        </div>
+      </div>
+    </section>
+
+    <article class="registry-sheet p-6 space-y-6 text-sm leading-relaxed" style="color:var(--muted)">
+      <section class="space-y-3">
+        <h2 class="text-xl font-bold" style="color:var(--ink)">
+          Real Non-Resident LLC Cost Structure: State Fees Are Only 10% of the Budget
+        </h2>
+        <p>
+          Many international founders fixate on choosing between New Mexico ($50) and Wyoming ($100) while overlooking that state Secretary of State fees represent barely 8% to 12% of a compliant foreign-owned US LLC budget. The actual recurring cost drivers are your mandatory physical Registered Agent ($49 to $125 per year), a bank-compliant US mailing address ($120 per year if unbundled), and specialized federal tax preparation for IRS Form 5472 plus Pro-Forma Form 1120 ($800 to $1,200 per year for single-member LLCs) or Form 1065 plus Schedule K-1/K-2/K-3 ($1,400+ per year for multi-member partnerships).
+        </p>
+        <p>
+          Attempting to save $800 by skipping professional Form 5472 preparation is asymmetric risk: under IRC § 6038A(d)(1), a single missed or technically defective Form 5472 carries a $25,000 automatic civil penalty. Over a 3-year window of unfiled returns, statutory exposure reaches $75,000 before additional 30-day continuation penalties apply. Compare dedicated compliance workflows in our <a href="/form-5472-compliance-cost/" class="font-semibold underline" style="color:var(--highlight)">Form 5472 Compliance Cost &amp; Penalty Estimator</a> or compare states side-by-side on <a href="/wyoming-vs-delaware-vs-new-mexico/" class="font-semibold underline" style="color:var(--highlight)">Wyoming vs. Delaware vs. New Mexico</a>.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-xl font-bold" style="color:var(--ink)">
+          Single-Member Disregarded LLC vs. Multi-Member Partnership Cost Gap
+        </h2>
+        <p>
+          Adding a second foreign co-founder immediately switches default IRS classification from a single-member disregarded entity (Form 5472 + Pro-Forma 1120, due April 15) to a US partnership (Form 1065 + Schedule K-1, due March 15—one full month earlier). Partnership returns with foreign partners frequently require international Schedules K-2 and K-3 and ITIN applications (Form W-7) if any Effectively Connected Income exists, raising annual CPA fees by $600 to $1,000+ compared to a solo founder structure.
+        </p>
+        <p>
+          Before inviting a passive 5% co-founder onto a US LLC Operating Agreement, calculate the 5-year compliance overhead in our <a href="/" class="font-semibold underline" style="color:var(--highlight)">5-Year US LLC Cost Calculator</a> and inspect individual state privacy rules in the <a href="/chart/" class="font-semibold underline" style="color:var(--highlight)">51-Jurisdiction LLC Fee Matrix</a>.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-xl font-bold" style="color:var(--ink)">Non-Resident US LLC Formation &amp; Banking FAQs</h2>
+        <div class="space-y-3">
+          {faqs.map((faq) => (
+            <details open class="rounded-lg border p-4" style="background:var(--surface-alt);border-color:var(--border)">
+              <summary class="cursor-pointer font-semibold" style="color:var(--ink)">{faq.question}</summary>
+              <p class="mt-2">{faq.answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </article>
+  </div>
+
+  <script>
+    import { calculateNonResidentCompliance, formatUsd } from '../lib/llc-engine';
+    import { copySpecMarkdown } from '../lib/tool-ux';
+
+    const elState = document.getElementById('nr-state') as HTMLSelectElement;
+    const elStruct = document.getElementById('nr-structure') as HTMLSelectElement;
+    const elTier = document.getElementById('nr-tier') as HTMLSelectElement;
+    const elTx = document.getElementById('nr-tx') as HTMLInputElement;
+    const elAddr = document.getElementById('nr-addr') as HTMLInputElement;
+
+    let latest = calculateNonResidentCompliance({
+      formationState: 'WY',
+      entityStructure: 'single-member-disregarded',
+      serviceTier: 'cpa-5472-bundle',
+      hasUsBankAndItin: false,
+      reportableTransactionCount: 8,
+    });
+
+    function renderStackSvg(res: ReturnType<typeof calculateNonResidentCompliance>) {
+      const svg = document.getElementById('nr-stack-svg');
+      if (!svg) return;
+      const parts = [
+        { label: 'State SOS', val: res.year1StateFormation, color: '#0F2942' },
+        { label: 'Reg Agent', val: res.annualRaFee, color: '#0284C7' },
+        { label: 'EIN / Addr', val: res.einSetupCost + res.itinOrAddressCost, color: '#0F766E' },
+        { label: 'IRS Tax Filing', val: res.annualIrsFilingCost, color: '#C2410C' },
+      ].filter((p) => p.val > 0);
+      const total = Math.max(1, res.year1Total);
+      let x = 16;
+      const barW = 608;
+      const rects = parts
+        .map((p) => {
+          const w = Math.max(6, (p.val / total) * barW);
+          const out = `<rect x="${x.toFixed(1)}" y="18" width="${w.toFixed(1)}" height="34" fill="${p.color}"/>`;
+          x += w;
+          return out;
+        })
+        .join('');
+      const legends = parts
+        .map((p, idx) => {
+          const lx = 16 + idx * 154;
+          return `<rect x="${lx}" y="68" width="11" height="11" rx="2" fill="${p.color}"/>
+            <text x="${lx + 16}" y="78" fill="var(--ink)" font-size="11" font-weight="600" font-family="IBM Plex Sans, sans-serif">${p.label}</text>
+            <text x="${lx + 16}" y="94" fill="var(--muted)" font-size="11" font-family="IBM Plex Mono, monospace">${formatUsd(p.val)} (${Math.round((p.val / total) * 100)}%)</text>`;
+        })
+        .join('');
+      svg.innerHTML = `<clipPath id="nrClip"><rect x="16" y="18" width="${barW}" height="34" rx="6"/></clipPath><g clip-path="url(#nrClip)">${rects}</g>${legends}`;
+    }
+
+    function update() {
+      const res = calculateNonResidentCompliance({
+        formationState: elState.value,
+        entityStructure: elStruct.value as 'single-member-disregarded' | 'multi-member-partnership',
+        serviceTier: elTier.value as 'diy-ein-only' | 'cpa-5472-bundle' | 'full-managed-bundle',
+        hasUsBankAndItin: elAddr.checked,
+        reportableTransactionCount: Number(elTx.value || 4),
+      });
+      latest = res;
+
+      const setT = (id: string, val: string) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      setT('nr-yr1', formatUsd(res.year1Total));
+      setT('nr-ann', `${formatUsd(res.annualRecurring)}/yr`);
+      setT('nr-pen', formatUsd(res.statutoryPenaltyPerMissedYear));
+      setT('nr-ratio', `Annual budget = ${res.complianceRatioPct}% of 1 penalty`);
+
+      const tbody = document.getElementById('nr-tbody');
+      if (tbody) {
+        const items: Array<[string, number, number, number]> = [
+          [`${res.state.name} Formation & Annual Report`, res.year1StateFormation, res.annualStateFee, res.year1StateFormation + res.annualStateFee * 4],
+          ['Commercial Registered Agent (Mandatory)', res.annualRaFee, res.annualRaFee, res.annualRaFee * 5],
+          ['EIN Setup (Form SS-4 Without SSN)', res.einSetupCost, 0, res.einSetupCost],
+          ['US Business Mailing Address', res.itinOrAddressCost, res.itinOrAddressCost, res.itinOrAddressCost * 5],
+          ['Annual IRS Tax Preparation (5472 / 1065)', res.annualIrsFilingCost, res.annualIrsFilingCost, res.annualIrsFilingCost * 5],
+        ];
+        tbody.innerHTML =
+          items
+            .map(
+              ([lbl, y1, ann, tot]) => `<tr>
+                <td class="py-2 pr-2">${lbl}</td>
+                <td class="py-2 px-2 text-right font-mono">${formatUsd(y1)}</td>
+                <td class="py-2 px-2 text-right font-mono">${formatUsd(ann)}</td>
+                <td class="py-2 pl-2 text-right font-mono font-semibold">${formatUsd(tot)}</td>
+              </tr>`
+            )
+            .join('') +
+          `<tr class="font-bold" style="background:var(--surface-alt);color:var(--ink)">
+            <td class="py-2 px-2">Total Projected Outflow</td>
+            <td class="py-2 px-2 text-right font-mono">${formatUsd(res.year1Total)}</td>
+            <td class="py-2 px-2 text-right font-mono">${formatUsd(res.annualRecurring)}</td>
+            <td class="py-2 px-2 text-right font-mono">${formatUsd(res.fiveYearTotal)}</td>
+          </tr>`;
+      }
+
+      const ul = document.getElementById('nr-forms');
+      if (ul) ul.innerHTML = res.requiredIrsForms.map((f) => `<li>${f}</li>`).join('');
+      renderStackSvg(res);
+    }
+
+    [elState, elStruct, elTier, elTx, elAddr].forEach((el) => el.addEventListener('input', update));
+    document.getElementById('nr-copy')?.addEventListener('click', async () => {
+      const ok = await copySpecMarkdown(
+        `Non-Resident ${latest.state.name} LLC Compliance Budget`,
+        [
+          ['Formation State', latest.state.name],
+          ['Year-1 Total', formatUsd(latest.year1Total)],
+          ['Annual Recurring (Y2-5)', `${formatUsd(latest.annualRecurring)}/yr`],
+          ['5-Year Total', formatUsd(latest.fiveYearTotal)],
+          ['IRS Missed-Filing Penalty', formatUsd(latest.statutoryPenaltyPerMissedYear)],
+        ],
+        window.location.href
+      );
+      const t = document.getElementById('nr-toast');
+      if (t) {
+        t.textContent = ok ? 'Copied Markdown budget ✓' : 'Copy blocked';
+        setTimeout(() => (t.textContent = ''), 2200);
+      }
+    });
+
+    update();
+  </script>
+</BaseLayout>

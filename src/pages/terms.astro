@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const effectiveDate = String((SITE as any).lastUpdated || '2026-12-24');
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Terms of Service', item: `${SITE.url}/terms/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="Terms of Service & YMYL Disclaimer | LLCTotalCost"
+  description="Terms of Service for LLCTotalCost: free browser-local LLC cost calculators, non-law-firm and non-CPA YMYL disclaimer, partner disclosures, and liability limits."
+  jsonLd={[breadcrumbLd]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-8 text-sm leading-relaxed" style="color:var(--muted)">
+    <header class="border-b pb-6 space-y-2" style="border-color:var(--border)">
+      <p class="font-mono text-xs font-semibold uppercase tracking-wider" style="color:var(--highlight)">Legal &amp; Commercial Terms</p>
+      <h1 class="font-display text-3xl font-bold tracking-tight" style="color:var(--ink)">Terms of Service &amp; Disclaimer</h1>
+      <p class="text-xs">Effective Date: <span class="font-mono">{effectiveDate}</span> · Applies to {SITE.name} ({SITE.domain})</p>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">Terms Section 1: Acceptance &amp; Free Utility License</h2>
+      <p>
+        By using {SITE.name} (<strong style="color:var(--ink)">{SITE.domain}</strong>), you agree to these Terms along with our{' '}
+        <a href="/privacy/" class="font-semibold underline" style="color:var(--highlight)">Privacy Policy</a> and{' '}
+        <a href="/data-handling/" class="font-semibold underline" style="color:var(--highlight)">Data Handling Policy</a>. You may freely use our calculators and export PNG, CSV, JSON, and Markdown tables for personal or internal business budgeting. Automated mass scraping or cloning of the dataset as a competing commercial directory is prohibited.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">Terms Section 2: Not a Law Firm, Registered Agent, or CPA</h2>
+      <p class="rounded-lg border p-4 font-medium" style="background:var(--danger-soft);border-color:var(--danger);color:var(--ink)">
+        Statutory fee &amp; compliance cost estimator only: LLCTotalCost is NOT a law firm, registered agent, or licensed CPA firm. Nothing on this website constitutes legal, tax, accounting, or corporate-formation advice.
+      </p>
+      <p>
+        State filing fees, franchise tax thresholds, foreign qualification rules, and IRS Form 5472 / IRC § 6038A obligations can change by statute or apply differently based on your physical nexus, Effectively Connected Income (ECI), and tax treaty status. Always verify final filings with the relevant Secretary of State and a licensed US CPA or business attorney.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">Terms Section 3: Reader-Supported Affiliate Disclosure</h2>
+      <p>
+        {SITE.name} charges nothing for access. To fund ongoing 51-state fee audits and hosting, outbound links to corporate formation, legal template, and domain providers (routed via <code class="font-mono">/api/go</code> with <code class="font-mono">rel="sponsored nofollow noopener"</code>) may earn a referral commission at no extra cost to you. Partner compensation never alters statutory calculations or state rankings. See our{' '}
+        <a href="/editorial-policy/" class="font-semibold underline" style="color:var(--highlight)">Editorial Policy</a>.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">Terms Section 4: Warranty Disclaimer &amp; Liability Cap</h2>
+      <p>
+        {SITE.name} is provided <strong style="color:var(--ink)">"AS IS" and "AS AVAILABLE"</strong> without warranties of any kind. Neither {SITE.name} nor its contributors shall be liable for indirect, incidental, or consequential damages including missed state reports, foreign qualification penalties, or IRS Form 5472 civil penalties. Total aggregate liability for any claim arising out of free use of this website shall not exceed $10.00 USD.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

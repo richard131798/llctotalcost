@@ -1,0 +1,134 @@
+---
+import GuideArticleLayout from '../../layouts/GuideArticleLayout.astro';
+import { calculateForeignQualificationPenalty, formatUsd } from '../../lib/llc-engine';
+
+const caWy = calculateForeignQualificationPenalty({ homeState: 'CA', outOfStateFormation: 'WY', registeredAgentAnnual: 125 });
+const caDe = calculateForeignQualificationPenalty({ homeState: 'CA', outOfStateFormation: 'DE', registeredAgentAnnual: 125 });
+const txWy = calculateForeignQualificationPenalty({ homeState: 'TX', outOfStateFormation: 'WY', registeredAgentAnnual: 125 });
+const nyWy = calculateForeignQualificationPenalty({ homeState: 'NY', outOfStateFormation: 'WY', registeredAgentAnnual: 125 });
+
+const faqs = [
+  {
+    question: 'Did California extend the first-year $800 LLC Franchise Tax waiver into 2026?',
+    answer:
+      'No. California AB 85 provided a first-year $800 exemption only for new LLCs formed between January 1, 2021 and December 31, 2023. Every California LLC formed in 2024, 2025, or 2026 owes the full $800 minimum annual tax by the 15th day of the 4th month after formation (Form 3522).',
+  },
+  {
+    question: 'What happens if a California resident operates a Wyoming LLC without registering as a Foreign LLC in California?',
+    answer:
+      'Under California Revenue & Taxation Code § 17941 and Corporations Code § 17708.07, an unregistered foreign LLC "doing business" in California faces a $2,000 per-year FTB failure-to-file penalty, back $800 annual taxes plus interest, voidable California contracts, and inability to sue in California state courts.',
+  },
+];
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+};
+---
+
+<GuideArticleLayout
+  title="California $800 LLC Tax + Foreign LLC Trap | LLCTotalCost"
+  description="Why forming a Wyoming or Delaware LLC while living in California fails to dodge the $800 FTB franchise tax and wastes $1,095 to $2,305+ over 5 years."
+  eyebrow="Domestic Nexus & Franchise Tax Audit"
+  answerHeading="Direct Verdict: California $800 Franchise Tax & Foreign Qualification Math"
+  answerFirst="A California resident cannot avoid California's $800 annual Franchise Tax Board (FTB) LLC tax by forming in Wyoming or Delaware. Managing an LLC from your California home laptop constitutes 'doing business' under Cal. Rev. & Tax Code § 23101, forcing Foreign LLC qualification ($70), the exact same $800/yr FTB tax, plus Wyoming or Delaware annual fees and a second Registered Agent—wasting $1,095 (WY) to $2,305 (DE) extra over 5 years."
+  authorSlug="daniel-morales"
+  reviewerSlug="miriam-cho"
+  datePublished="2026-12-24"
+  dateModified="2026-12-24"
+  jsonLd={[faqLd]}
+  pillar={{ title: 'US LLC 5-Year Cost Calculator', href: '/' }}
+  relatedTools={[
+    { title: 'California LLC Cost Sheet', href: '/state/california/', desc: '3-founder-profile 5-year CA statutory breakdown.' },
+    { title: '51-Jurisdiction Fee Matrix', href: '/chart/', desc: 'Compare Foreign Qualification fees across all 51 jurisdictions.' },
+  ]}
+  relatedGuides={[
+    { title: '5-Year Cheapest LLC States Audit', href: '/resources/cheapest-states-to-form-and-maintain-an-llc-5-year-audit/', desc: 'Why low formation fees hide steep annual taxes.' },
+    { title: 'WY vs DE vs NM Non-Resident Guide', href: '/resources/wyoming-vs-delaware-vs-new-mexico-non-resident-llc/', desc: 'When out-of-state formation actually works.' },
+  ]}
+>
+  <section class="space-y-3">
+    <h2 class="text-xl font-bold" style="color:var(--ink)">
+      Exact 5-Year Cost of the Foreign LLC Double-Filing Trap (CA, TX &amp; NY)
+    </h2>
+    <p>
+      Social-media LLC promoters routinely tell US residents to register in Wyoming to "pay $60 instead of $800." That pitch ignores physical nexus law: when you reside in California, Texas, or New York and run the LLC from your home office, your home state treats the out-of-state LLC as a Foreign LLC doing business inside its borders. You must register in BOTH states, maintain a commercial Registered Agent in the formation state, and pay both states every year.
+    </p>
+    <div class="overflow-x-auto rounded-lg border" style="border-color:var(--border);background:var(--surface)">
+      <table class="w-full text-left text-xs tabular-nums">
+        <thead>
+          <tr class="border-b font-mono text-[10px] uppercase" style="border-color:var(--border);color:var(--muted)">
+            <th class="px-3 py-2.5">Resident Scenario (w/ $125/yr RA)</th>
+            <th class="px-3 py-2.5 text-right">Home Direct 5-Yr</th>
+            <th class="px-3 py-2.5 text-right">Out-of-State + Foreign 5-Yr</th>
+            <th class="px-3 py-2.5 text-right">Extra 5-Yr Waste</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y" style="border-color:var(--border)">
+          <tr>
+            <td class="px-3 py-2 font-semibold" style="color:var(--ink)">California Resident forming in Wyoming</td>
+            <td class="px-3 py-2 text-right font-mono">{formatUsd(caWy.homeDirect5Yr)}</td>
+            <td class="px-3 py-2 text-right font-mono">{formatUsd(caWy.outOfStateWithForeignQual5Yr)}</td>
+            <td class="px-3 py-2 text-right font-mono font-bold" style="color:var(--danger)">+{formatUsd(caWy.extra5YrPenalty)}</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-semibold" style="color:var(--ink)">California Resident forming in Delaware</td>
+            <td class="px-3 py-2 text-right font-mono">{formatUsd(caDe.homeDirect5Yr)}</td>
+            <td class="px-3 py-2 text-right font-mono">{formatUsd(caDe.outOfStateWithForeignQual5Yr)}</td>
+            <td class="px-3 py-2 text-right font-mono font-bold" style="color:var(--danger)">+{formatUsd(caDe.extra5YrPenalty)}</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-semibold" style="color:var(--ink)">Texas Resident forming in Wyoming ($750 TX foreign fee)</td>
+            <td class="px-3 py-2 text-right font-mono">{formatUsd(txWy.homeDirect5Yr)}</td>
+            <td class="px-3 py-2 text-right font-mono">{formatUsd(txWy.outOfStateWithForeignQual5Yr)}</td>
+            <td class="px-3 py-2 text-right font-mono font-bold" style="color:var(--danger)">+{formatUsd(txWy.extra5YrPenalty)}</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-semibold" style="color:var(--ink)">New York Resident forming in Wyoming</td>
+            <td class="px-3 py-2 text-right font-mono">{formatUsd(nyWy.homeDirect5Yr)}</td>
+            <td class="px-3 py-2 text-right font-mono">{formatUsd(nyWy.outOfStateWithForeignQual5Yr)}</td>
+            <td class="px-3 py-2 text-right font-mono font-bold" style="color:var(--danger)">+{formatUsd(nyWy.extra5YrPenalty)}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Test your exact state pair in our <a href="/" class="font-semibold underline" style="color:var(--highlight)">5-Year US LLC Cost Calculator</a> by setting Formation State to Wyoming and Home/Operating State to California, Texas, or New York.
+    </p>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="text-xl font-bold" style="color:var(--ink)">
+      California FTB Gross Receipts Fee Tiers Above $250,000
+    </h2>
+    <p>
+      Beyond the baseline $800 annual LLC tax (Form 3522) and $20 biennial Statement of Information (Form LLC-12), California imposes an additional LLC Gross Receipts Fee (Form 568) based on total California-derived gross income—not net profit:
+    </p>
+    <ul class="list-disc pl-5 space-y-1.5 font-mono text-xs" style="color:var(--ink)">
+      <li>$250,000 to $499,999 gross receipts: +$900/yr ($1,700 combined FTB minimum)</li>
+      <li>$500,000 to $999,999 gross receipts: +$2,500/yr ($3,300 combined FTB minimum)</li>
+      <li>$1,000,000 to $4,999,999 gross receipts: +$6,000/yr ($6,800 combined FTB minimum)</li>
+      <li>$5,000,000+ gross receipts: +$11,790/yr ($12,590 combined FTB minimum)</li>
+    </ul>
+    <pre class="overflow-x-auto rounded-lg border p-3.5 font-mono text-xs" style="background:var(--surface);border-color:var(--border);color:var(--ink)">CA Direct 5-Yr Statutory (under $250k) = $70 LLC-1 + 5 × $800 FTB = $4,070 (+ $60 SOI)
+CA Foreign-Qualified WY LLC (w/ 2 RAs) = $4,070 + $100 WY + 5×$60 WY + 5×$125 WY RA + $70 CA Foreign</pre>
+    <p>
+      If you are a California resident preparing to form directly in California without overpaying a formation upsell, review state-specific DIY templates from <a href="/api/go?p=uslegalforms-llc" target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--highlight)">US Legal Forms</a> or compare managed compliance plans at <a href="/api/go?p=doola-formation" target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--highlight)">doola Formation</a>.
+    </p>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="text-xl font-bold" style="color:var(--ink)">California $800 Franchise Tax &amp; Foreign LLC FAQs</h2>
+    {faqs.map((faq) => (
+      <details open class="rounded-lg border p-4" style="background:var(--surface);border-color:var(--border)">
+        <summary class="cursor-pointer font-semibold" style="color:var(--ink)">{faq.question}</summary>
+        <p class="mt-2">{faq.answer}</p>
+      </details>
+    ))}
+  </section>
+</GuideArticleLayout>

@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const dh = (SITE as any).dataHandling || {};
+const lastReviewed = String(dh.lastReviewed || '2026-12-24');
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Data Handling', item: `${SITE.url}/data-handling/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="How We Handle Your Data (Local) | LLCTotalCost"
+  description="Plain-English data handling specification for LLCTotalCost: 100% browser-local LLC calculations, zero uploads, zero EIN/SSN collection, and zero AI training."
+  dateModified={lastReviewed}
+  lastReviewed={lastReviewed}
+  jsonLd={[breadcrumbLd]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-8 text-sm leading-relaxed" style="color:var(--muted)">
+    <header class="space-y-3 border-b pb-6" style="border-color:var(--border)">
+      <p class="font-mono text-xs font-semibold uppercase tracking-wider" style="color:var(--highlight)">Data &amp; Privacy Architecture</p>
+      <h1 class="font-display text-3xl font-bold tracking-tight" style="color:var(--ink)">How LLCTotalCost Handles Your Data</h1>
+      <p class="text-xs">
+        Last reviewed: <span class="font-mono">{lastReviewed}</span> · Security contact:{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:var(--highlight)">{SITE.email}</a>
+      </p>
+    </header>
+
+    <section class="registry-sheet-alt p-5 space-y-2">
+      <h2 class="text-base font-bold" style="color:var(--ink)">Plain-English Data Handling Summary</h2>
+      <p style="color:var(--ink)">{dh.oneLineSummary}</p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">LLCTotalCost Technical Processing Matrix</h2>
+      <div class="overflow-x-auto rounded-xl border" style="border-color:var(--border);background:var(--surface)">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <tbody>
+            <tr class="border-b" style="border-color:var(--border)">
+              <th class="px-4 py-3 font-semibold w-44" style="color:var(--ink)">Where it runs</th>
+              <td class="px-4 py-3">{dh.processing}</td>
+            </tr>
+            <tr class="border-b" style="border-color:var(--border)">
+              <th class="px-4 py-3 font-semibold" style="color:var(--ink)">Sent to third parties?</th>
+              <td class="px-4 py-3">{dh.thirdParties}</td>
+            </tr>
+            <tr class="border-b" style="border-color:var(--border)">
+              <th class="px-4 py-3 font-semibold" style="color:var(--ink)">Server retention</th>
+              <td class="px-4 py-3">{dh.retention}</td>
+            </tr>
+            <tr class="border-b" style="border-color:var(--border)">
+              <th class="px-4 py-3 font-semibold" style="color:var(--ink)">Transport security</th>
+              <td class="px-4 py-3">{dh.encryption}</td>
+            </tr>
+            <tr class="border-b" style="border-color:var(--border)">
+              <th class="px-4 py-3 font-semibold" style="color:var(--ink)">AI model training?</th>
+              <td class="px-4 py-3">{dh.aiTraining}</td>
+            </tr>
+            <tr>
+              <th class="px-4 py-3 font-semibold" style="color:var(--ink)">Account / SSN / EIN?</th>
+              <td class="px-4 py-3">{dh.accountRequired}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">Founder Security Recommendation</h2>
+      <p>{dh.recommendation}</p>
+    </section>
+
+    <section class="space-y-2 border-t pt-6" style="border-color:var(--border)">
+      <p>
+        For full legal terms covering cookies, aggregate analytics, and GDPR/CCPA rights, read our{' '}
+        <a href="/privacy/" class="font-semibold underline" style="color:var(--highlight)">Privacy Policy</a>.
+        Need to request correspondence deletion or report a security issue? Visit our{' '}
+        <a href="/contact/" class="font-semibold underline" style="color:var(--highlight)">Contact page</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

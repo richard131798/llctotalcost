@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const editorial = (SITE as any).editorial || {};
+const lastUpdated = String((SITE as any).lastUpdated || '2026-12-24');
+
+const contactLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  name: `Contact ${SITE.name}`,
+  url: `${SITE.url}/contact/`,
+  dateModified: lastUpdated,
+  mainEntity: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    email: SITE.email,
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: SITE.email,
+    },
+  },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Contact', item: `${SITE.url}/contact/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="Contact LLCTotalCost — Support & Fee Corrections"
+  description="Contact the LLCTotalCost research team to report 2026 Secretary of State fee changes, formula edge cases, or privacy requests."
+  jsonLd={[contactLd, breadcrumbLd]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-8 text-sm leading-relaxed" style="color:var(--muted)">
+    <header class="space-y-3 border-b pb-6" style="border-color:var(--border)">
+      <p class="font-mono text-xs font-semibold uppercase tracking-wider" style="color:var(--highlight)">Support &amp; Statutory Corrections</p>
+      <h1 class="font-display text-3xl font-bold tracking-tight" style="color:var(--ink)">Contact {SITE.name}</h1>
+      <p>
+        Have a state fee update, calculator bug report, or data correction? Email our research desk directly. Please note we cannot provide personalized legal or tax advice.
+      </p>
+    </header>
+
+    <section class="registry-sheet p-6 space-y-3">
+      <h2 class="text-base font-bold" style="color:var(--ink)">LLCTotalCost Direct Editorial Email</h2>
+      <p class="text-base">
+        <a href={`mailto:${SITE.email}`} class="font-mono font-bold underline" style="color:var(--highlight)">{SITE.email}</a>
+      </p>
+      <p class="text-xs">Typical response window: <strong>{editorial.responseTime || 'Within 2 business days'}</strong> (Monday–Friday).</p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">How to Submit a State Fee or Formula Correction</h2>
+      <p>To help our reviewer verify and publish an update promptly, please include:</p>
+      <ul class="list-disc pl-5 space-y-1.5">
+        <li>The exact state or calculator URL on {SITE.domain}</li>
+        <li>A link to the official Secretary of State, Division of Corporations, or IRS fee schedule</li>
+        <li>The figure currently displayed vs. the updated statutory amount and effective date</li>
+      </ul>
+      <p>
+        Verified fee revisions are deployed and recorded with dates in our{' '}
+        <a href="/changelog/" class="font-semibold underline" style="color:var(--highlight)">Changelog</a>.
+      </p>
+    </section>
+
+    <section class="space-y-2 border-t pt-6" style="border-color:var(--border)">
+      <p>
+        Related pages:{' '}
+        <a href="/about/" class="font-semibold underline" style="color:var(--highlight)">About {SITE.name}</a> ·{' '}
+        <a href="/editorial-policy/" class="font-semibold underline" style="color:var(--highlight)">Editorial Policy</a> ·{' '}
+        <a href="/data-handling/" class="font-semibold underline" style="color:var(--highlight)">Data Handling</a> ·{' '}
+        <a href="/privacy/" class="font-semibold underline" style="color:var(--highlight)">Privacy Policy</a>
+      </p>
+    </section>
+  </article>
+</BaseLayout>

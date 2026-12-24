@@ -1,0 +1,38 @@
+# LLCTotalCost
+
+> US LLC Formation, Annual Fee & 5-Year Cost Calculator (All 50 States + DC)
+
+## Core Interactive Calculators & Matrices
+- [US LLC 5-Year Cost Configurator](https://llctotalcost.com/): Sidebar-anchored 51-jurisdiction LLC formation, annual report, registered agent, bookkeeping, and Foreign LLC qualification calculator with 5-year SVG trajectory
+- [51-Jurisdiction LLC Fee Matrix](https://llctotalcost.com/chart/): Sortable, filterable 2026 Secretary of State fee schedule for all 50 US states and District of Columbia with CSV and JSON export
+- [Wyoming vs. Delaware vs. New Mexico Calculator](https://llctotalcost.com/wyoming-vs-delaware-vs-new-mexico/): Head-to-head 5-year statutory and all-in comparison for non-US and domestic founders, including VC C-Corp conversion caveats
+- [Non-Resident US LLC Cost Calculator](https://llctotalcost.com/non-resident-llc-cost/): Complete Year-1 and 5-year budget for foreign-owned US LLCs (formation, mandatory Registered Agent, EIN without SSN, business address, and tax filing)
+- [IRS Form 5472 Compliance Cost & Penalty Estimator](https://llctotalcost.com/form-5472-compliance-cost/): Foreign-owned single-member disregarded LLC compliance planner and IRC § 6038A $25,000 penalty risk breakdown
+
+## 51-State Statutory Fee Directory
+- [All 50 States + DC LLC Cost Profiles](https://llctotalcost.com/state/): Individual 5-year statutory and 3-founder-profile cost sheets for every US state and DC (e.g., `/state/wyoming/`, `/state/delaware/`, `/state/new-mexico/`, `/state/california/`, `/state/texas/`, `/state/new-york/`)
+
+## Statutory Research Guides (/resources/)
+- [LLCTotalCost Resources Hub](https://llctotalcost.com/resources/): Deep-dive guides on state statutory fees, foreign qualification traps, and non-resident IRS compliance
+- [Wyoming vs. Delaware vs. New Mexico for Non-Resident LLCs](https://llctotalcost.com/resources/wyoming-vs-delaware-vs-new-mexico-non-resident-llc/): Exact 5-year fee math, privacy tiers, charging-order rules, and VC C-Corp trade-offs
+- [California $800 LLC Franchise Tax & Foreign LLC Trap](https://llctotalcost.com/resources/california-800-llc-franchise-tax-and-foreign-llc-trap/): Why forming in Wyoming or Delaware while living in California increases 5-year costs
+- [IRS Form 5472 Non-Resident LLC Compliance Cost](https://llctotalcost.com/resources/irs-form-5472-non-resident-llc-compliance-cost/): Pro-forma Form 1120 requirements, April 15 filing mechanics, and the $25,000 IRC § 6038A penalty
+- [Cheapest States to Form and Maintain an LLC (5-Year Audit)](https://llctotalcost.com/resources/cheapest-states-to-form-and-maintain-an-llc-5-year-audit/): Full 51-jurisdiction ranking by 5-year statutory total vs. Year-1 formation sticker price
+
+## Trust, Authorship & Transparency
+- [About LLCTotalCost](https://llctotalcost.com/about/): Mission, 51-state scope, dated verification metrics, and disclaimer
+- [Authors & Reviewers](https://llctotalcost.com/authors/): Named researchers Daniel Morales and Miriam Cho
+- [Editorial Policy](https://llctotalcost.com/editorial-policy/): Primary-source SOS verification workflow, AI disclosure, and commercial firewall
+- [How We Handle Your Data](https://llctotalcost.com/data-handling/): 100% browser-local execution, zero upload, and zero AI-training policy
+- [Changelog](https://llctotalcost.com/changelog/): Dated statutory fee updates and release history
+- [Contact & Corrections](https://llctotalcost.com/contact/): Report 2026 state fee changes or formula issues
+- [Privacy Policy](https://llctotalcost.com/privacy/): Legal privacy and user data rights
+- [Terms of Service](https://llctotalcost.com/terms/): Free utility license and non-legal/non-CPA disclaimer
+
+## Agentic & MCP Discovery
+- [AI Catalog (ARD 1.0)](https://llctotalcost.com/.well-known/ai-catalog.json): Machine-readable catalog of read-only MCP resources
+- [MCP Server Card](https://llctotalcost.com/mcp/server-card): Tool schemas and Streamable HTTP transport metadata
+- [Read-Only MCP Endpoint](https://llctotalcost.com/mcp): JSON-RPC 2.0 Streamable HTTP endpoint (`calculate_llc_5_year_cost`, `compare_wyoming_delaware_new_mexico`, `calculate_non_resident_form_5472_cost`, `calculate_foreign_qualification_penalty`, `list_us_llc_state_fees`)
+
+## Contact
+- Email: filings@llctotalcost.com

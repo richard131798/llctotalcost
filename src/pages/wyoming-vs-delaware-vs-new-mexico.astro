@@ -1,0 +1,384 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { compareWyDeNm, formatUsd } from '../lib/llc-engine';
+
+const initialCmp = compareWyDeNm({
+  founderType: 'non-resident',
+  registeredAgentMode: 'budget',
+  bookkeepingMode: 'cpa-5472',
+  planningVcFundraise: false,
+  priority: 'asset-protection',
+});
+
+const faqs = [
+  {
+    question: 'Why does a Delaware LLC cost $1,210 more than Wyoming over 5 years?',
+    answer:
+      'Delaware charges a flat $300 annual Alternative Entity Tax on every LLC starting after formation ($110 formation + 5 × $300 = $1,610 statutory over 5 years), whereas Wyoming charges $100 formation and a $60 minimum annual license tax ($100 + 5 × $60 = $400 over 5 years). For bootstrapped SaaS, consulting, or e-commerce founders not raising VC, the $1,210 spread buys no practical tax advantage.',
+  },
+  {
+    question: 'Is New Mexico really $50 total over 5 years with anonymous ownership?',
+    answer:
+      'Yes. New Mexico charges a one-time $50 online filing fee for Articles of Organization and imposes $0 annual reports and $0 franchise tax on LLCs ($50 5-year statutory total). Member and manager names are omitted from initial public Articles, though non-US founders still pay commercial Registered Agent fees ($49–$125/yr) and federal Form 5472 preparation.',
+  },
+  {
+    question: 'Should a venture-backed startup form a Delaware LLC or go straight to a Delaware C-Corp?',
+    answer:
+      'If you intend to issue SAFE notes or raise institutional venture capital within 12–18 months, form a Delaware C-Corporation directly rather than a Delaware LLC. Most US venture funds are contractually barred from holding pass-through LLC units, and converting an LLC to a C-Corp later typically costs $1,500–$4,500 in legal fees and statutory filings.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Wyoming vs. Delaware vs. New Mexico LLC 5-Year Cost Calculator',
+    url: `${SITE.url}/wyoming-vs-delaware-vs-new-mexico/`,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any (Browser-Based)',
+    offers: { '@type': 'Offer', price: '0.00', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'WY vs DE vs NM', item: `${SITE.url}/wyoming-vs-delaware-vs-new-mexico/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Wyoming vs Delaware vs New Mexico LLC Cost | LLCTotalCost"
+  description="Compare 2026 5-year LLC formation, annual report, franchise tax, privacy, and VC C-Corp trade-offs across Wyoming ($400), Delaware ($1,610), and New Mexico ($50)."
+  canonical={`${SITE.url}/wyoming-vs-delaware-vs-new-mexico/`}
+  jsonLd={jsonLd}
+  authorSlug="daniel-morales"
+  reviewerSlug="miriam-cho"
+>
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 py-8 space-y-8">
+    <header class="space-y-2 border-b pb-5" style="border-color:var(--border)">
+      <div class="font-mono text-[11px] uppercase tracking-wider" style="color:var(--highlight)">
+        Top 3 Non-Resident &amp; Remote LLC Jurisdictions · 2026 Verified Fees
+      </div>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight" style="color:var(--ink)">
+        Wyoming vs. Delaware vs. New Mexico LLC 5-Year Cost Calculator
+      </h1>
+      <p class="text-sm max-w-3xl" style="color:var(--muted)">
+        Compare statutory fees, privacy tiers, charging-order protection, and venture-capital conversion trade-offs across the three most popular US LLC states for global and remote founders.
+      </p>
+    </header>
+
+    <!-- Interactive Configurator + Visual Bar Chart -->
+    <section class="configurator-grid" data-track-sec="wy-de-nm-tool">
+      <aside class="registry-sheet p-4 space-y-4">
+        <div class="font-mono text-[11px] font-bold uppercase tracking-wider border-b pb-2" style="border-color:var(--border);color:var(--ink)">
+          Comparison Inputs
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="cmp-founder" class="block text-xs font-semibold" style="color:var(--ink)">Founder Residency</label>
+          <select id="cmp-founder" class="reg-select px-2.5 py-2">
+            <option value="non-resident" selected>Non-US Founder (Form 5472)</option>
+            <option value="us-resident">US Resident (Remote / Holding LLC)</option>
+          </select>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="cmp-priority" class="block text-xs font-semibold" style="color:var(--ink)">Primary Objective</label>
+          <select id="cmp-priority" class="reg-select px-2.5 py-2">
+            <option value="asset-protection" selected>Balanced Privacy &amp; Asset Protection</option>
+            <option value="lowest-cost">Absolute Lowest 5-Year Overhead</option>
+            <option value="vc-ready">Venture Capital / Accelerator Track</option>
+          </select>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="cmp-ra" class="block text-xs font-semibold" style="color:var(--ink)">Registered Agent Tier</label>
+          <select id="cmp-ra" class="reg-select px-2.5 py-2">
+            <option value="budget" selected>Budget Commercial RA ($49/yr)</option>
+            <option value="managed">Managed RA + Alerts ($125/yr)</option>
+          </select>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="cmp-bk" class="block text-xs font-semibold" style="color:var(--ink)">Bookkeeping &amp; Federal Tax Filing</label>
+          <select id="cmp-bk" class="reg-select px-2.5 py-2">
+            <option value="diy">DIY / Self-Prepared ($0/yr)</option>
+            <option value="software">Cloud Bookkeeping ($240/yr)</option>
+            <option value="cpa-5472" selected>Non-Res CPA + Form 5472 ($800/yr)</option>
+          </select>
+        </div>
+
+        <label class="flex items-start gap-2 rounded-md border p-2.5 text-xs cursor-pointer" style="border-color:var(--border);background:var(--surface-alt)">
+          <input type="checkbox" id="cmp-vc" class="mt-0.5" />
+          <span style="color:var(--ink)">Planning to raise US venture capital or issue SAFE notes within 18 months</span>
+        </label>
+      </aside>
+
+      <div class="space-y-4 min-w-0">
+        <!-- Recommendation Banner -->
+        <div class="registry-sheet p-4 space-y-2" style="border-left:4px solid var(--savings)">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-[10px] font-bold uppercase px-2 py-0.5 rounded" style="background:var(--savings-soft);color:var(--savings)">
+              Calculated Recommendation
+            </span>
+            <span id="cmp-spread-tag" class="font-mono text-xs font-semibold" style="color:var(--savings)">
+              WY saves {formatUsd(initialCmp.savingsWyVsDe)} vs. DE over 5 yrs
+            </span>
+          </div>
+          <h2 id="cmp-rec-title" class="text-base font-bold" style="color:var(--ink)">
+            {initialCmp.recommendationTitle}
+          </h2>
+          <p id="cmp-rec-reason" class="text-xs sm:text-sm leading-relaxed" style="color:var(--muted)">
+            {initialCmp.recommendationReason}
+          </p>
+          <p id="cmp-vc-caveat" class="hidden rounded-md border px-3 py-2 text-xs font-medium" style="background:var(--danger-soft);border-color:var(--danger);color:var(--ink)">
+            {initialCmp.vcConversionCaveat}
+          </p>
+        </div>
+
+        <!-- Inline SVG 5-Year All-In vs Statutory Bar Chart -->
+        <div class="registry-sheet p-4 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold" style="color:var(--ink)">
+              Wyoming, Delaware &amp; New Mexico 5-Year Outflow Visual Comparison
+            </h2>
+            <span class="font-mono text-[11px]" style="color:var(--muted)">Dark bar = Statutory · Full bar = All-In 5-Yr</span>
+          </div>
+          <svg
+            id="cmp-bar-svg"
+            viewBox="0 0 640 190"
+            class="w-full h-auto block"
+            role="img"
+            aria-label="5-Year LLC Cost Comparison Bar Chart for New Mexico, Wyoming, and Delaware"
+          ></svg>
+        </div>
+
+        <!-- Contextual Affiliate Formation Card -->
+        <div class="registry-sheet p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="background:var(--surface-alt)">
+          <div class="space-y-0.5">
+            <div class="text-xs font-bold" style="color:var(--ink)">Ready to form in Wyoming, Delaware, or New Mexico?</div>
+            <p class="text-[11px]" style="color:var(--muted)">Compare managed non-resident formation + EIN + Form 5472 vs. DIY Operating Agreement templates.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <a href="/api/go?p=doola-formation" target="_blank" rel="sponsored nofollow noopener" class="ui-btn-highlight px-3 py-1.5 text-xs font-bold whitespace-nowrap">
+              doola Formation →
+            </a>
+            <a href="/api/go?p=uslegalforms-llc" target="_blank" rel="sponsored nofollow noopener" class="rounded-md border px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap" style="background:var(--surface);border-color:var(--border);color:var(--ink)">
+              US Legal Forms
+            </a>
+          </div>
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="registry-sheet p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold" style="color:var(--ink)">Head-to-Head 5-Year Matrix (NM vs. WY vs. DE)</h2>
+            <button type="button" id="cmp-copy-md" class="rounded-md border px-2.5 py-1 text-xs font-semibold cursor-pointer" style="border-color:var(--border);background:var(--surface-alt);color:var(--ink)">
+              Copy Comparison (MD)
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs tabular-nums">
+              <thead>
+                <tr class="border-b font-mono text-[10px] uppercase" style="border-color:var(--border);color:var(--muted)">
+                  <th class="py-2 pr-2">State</th>
+                  <th class="py-2 px-2 text-right">Formation</th>
+                  <th class="py-2 px-2 text-right">Annual State</th>
+                  <th class="py-2 px-2 text-right">5-Yr Statutory</th>
+                  <th class="py-2 px-2 text-right">Yr-1 All-In</th>
+                  <th class="py-2 pl-2 text-right">5-Yr All-In</th>
+                </tr>
+              </thead>
+              <tbody id="cmp-tbody" class="divide-y" style="border-color:var(--border)">
+                {initialCmp.rows.map((r) => (
+                  <tr>
+                    <td class="py-2.5 pr-2 font-bold" style="color:var(--ink)">{r.name} ({r.code})</td>
+                    <td class="py-2.5 px-2 text-right font-mono">{formatUsd(r.formationFee)}</td>
+                    <td class="py-2.5 px-2 text-right font-mono">{formatUsd(r.annualStateFee)}/yr</td>
+                    <td class="py-2.5 px-2 text-right font-mono font-semibold">{formatUsd(r.fiveYearStatutory)}</td>
+                    <td class="py-2.5 px-2 text-right font-mono">{formatUsd(r.year1AllIn)}</td>
+                    <td class="py-2.5 pl-2 text-right font-mono font-bold" style="color:var(--highlight)">{formatUsd(r.fiveYearAllIn)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <span id="cmp-toast" class="text-xs font-mono font-semibold" style="color:var(--savings)"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Analysis (700+ words with hard facts, links, and expanded FAQs) -->
+    <article class="registry-sheet p-6 space-y-6 text-sm leading-relaxed" style="color:var(--muted)">
+      <section class="space-y-3">
+        <h2 class="text-xl font-bold" style="color:var(--ink)">
+          Statutory Breakdown: Why Formation Price Hides the Real 5-Year Spread
+        </h2>
+        <p>
+          Looking only at initial Articles of Organization fees makes Wyoming ($100), Delaware ($110), and New Mexico ($50) appear within $60 of each other. Once you project five full operating years, Delaware's flat $300 annual LLC Alternative Entity Tax (due June 1 under 6 Del. C. § 18-1107, with an automatic $200 late penalty plus 1.5% monthly interest) expands the gap to $1,210 against Wyoming ($400 statutory total) and $1,560 against New Mexico ($50 statutory total).
+        </p>
+        <p>
+          For US residents physically living in another state, none of these three states eliminates home-state obligations. A founder living in California who forms in Wyoming still owes California's $70 foreign registration and $800 annual FTB tax, turning a $400 Wyoming plan into a $4,700+ double-filing burden. Use our <a href="/" class="font-semibold underline" style="color:var(--highlight)">5-Year US LLC Cost Calculator</a> to test home-state foreign qualification traps before paying two secretaries of state.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-xl font-bold" style="color:var(--ink)">
+          Privacy, Charging-Order Strength &amp; Banking Acceptance Compared
+        </h2>
+        <ul class="list-disc pl-5 space-y-2">
+          <li>
+            <strong style="color:var(--ink)">Wyoming (<a href={`/state/wyoming/`} class="underline" style="color:var(--highlight)">full WY fee sheet</a>):</strong> Offers anonymous initial filing (only the organizer and Registered Agent appear on public Articles), explicit single-member LLC charging-order protection under Wyo. Stat. § 17-29-503, 0% state income tax, and broad familiarity across US fintech banks (Mercury, Relay) and payment processors (Stripe). Total 5-year statutory cost is $400.
+          </li>
+          <li>
+            <strong style="color:var(--ink)">New Mexico (<a href={`/state/new-mexico/`} class="underline" style="color:var(--highlight)">full NM fee sheet</a>):</strong> Charges $50 once with $0 annual reports and keeps member names off initial public records, making it the absolute lowest-cost anonymous LLC ($50 over 5 years). Trade-offs include weaker single-member charging-order precedent than Wyoming and slightly lower name recognition with legacy overseas banks, though US fintechs accept NM EINs routinely.
+          </li>
+          <li>
+            <strong style="color:var(--ink)">Delaware (<a href={`/state/delaware/`} class="underline" style="color:var(--highlight)">full DE fee sheet</a>):</strong> Home to the Court of Chancery and the gold standard for multi-investor institutional equity. However, paying $1,610 in 5-year statutory taxes for a bootstrapped single-member LLC wastes $1,210 vs. Wyoming without providing any federal tax savings. If raising VC, skip the LLC step and incorporate as a Delaware C-Corp directly.
+          </li>
+        </ul>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-xl font-bold" style="color:var(--ink)">
+          Non-Resident Federal Tax Rules Apply Identically Across All Three States
+        </h2>
+        <p>
+          Whether you choose Wyoming, Delaware, or New Mexico, federal IRS compliance for a 100% foreign-owned single-member disregarded LLC is identical. Every April 15 you must file IRS Form 5472 attached to a Pro-Forma Form 1120 reporting any capital contributions, owner distributions, or formation reimbursements between you and the LLC. Missing that deadline triggers a $25,000 penalty under IRC § 6038A regardless of whether your state charged $0 or $300. Estimate your full federal filing budget in our <a href="/non-resident-llc-cost/" class="font-semibold underline" style="color:var(--highlight)">Non-Resident US LLC Cost Calculator</a> or inspect all 51 jurisdictions in the <a href="/chart/" class="font-semibold underline" style="color:var(--highlight)">50-State + DC Fee Matrix</a>.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-xl font-bold" style="color:var(--ink)">
+          Wyoming, Delaware &amp; New Mexico Selection FAQs
+        </h2>
+        <div class="space-y-3">
+          {faqs.map((faq) => (
+            <details open class="rounded-lg border p-4" style="background:var(--surface-alt);border-color:var(--border)">
+              <summary class="cursor-pointer font-semibold" style="color:var(--ink)">{faq.question}</summary>
+              <p class="mt-2">{faq.answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </article>
+  </div>
+
+  <script>
+    import { compareWyDeNm, formatUsd, type FounderResidency, type RegisteredAgentMode, type BookkeepingMode } from '../lib/llc-engine';
+    import { copySpecMarkdown } from '../lib/tool-ux';
+
+    const elFounder = document.getElementById('cmp-founder') as HTMLSelectElement;
+    const elPriority = document.getElementById('cmp-priority') as HTMLSelectElement;
+    const elRa = document.getElementById('cmp-ra') as HTMLSelectElement;
+    const elBk = document.getElementById('cmp-bk') as HTMLSelectElement;
+    const elVc = document.getElementById('cmp-vc') as HTMLInputElement;
+
+    let latest = compareWyDeNm({
+      founderType: 'non-resident',
+      registeredAgentMode: 'budget',
+      bookkeepingMode: 'cpa-5472',
+      planningVcFundraise: false,
+      priority: 'asset-protection',
+    });
+
+    function renderBarSvg(res: ReturnType<typeof compareWyDeNm>) {
+      const svg = document.getElementById('cmp-bar-svg');
+      if (!svg) return;
+      const W = 640;
+      const padL = 115;
+      const padR = 95;
+      const barW = W - padL - padR;
+      const maxVal = Math.max(2000, ...res.rows.map((r) => r.fiveYearAllIn));
+      const colors: Record<string, string> = { NM: 'var(--savings)', WY: 'var(--highlight)', DE: 'var(--danger)' };
+
+      svg.innerHTML = res.rows
+        .map((r, i) => {
+          const y = 24 + i * 54;
+          const fullW = Math.max(8, (r.fiveYearAllIn / maxVal) * barW);
+          const statW = Math.max(4, (r.fiveYearStatutory / maxVal) * barW);
+          const isRec = r.code === res.recommendedCode;
+          return `
+            <text x="${padL - 10}" y="${y + 18}" text-anchor="end" fill="var(--ink)" font-size="13" font-weight="700" font-family="IBM Plex Sans, sans-serif">${r.name}${isRec ? ' ★' : ''}</text>
+            <rect x="${padL}" y="${y}" width="${barW}" height="26" rx="5" fill="var(--surface-alt)"/>
+            <rect x="${padL}" y="${y}" width="${fullW.toFixed(1)}" height="26" rx="5" fill="${colors[r.code]}" fill-opacity="0.32"/>
+            <rect x="${padL}" y="${y}" width="${statW.toFixed(1)}" height="26" rx="5" fill="${colors[r.code]}"/>
+            <text x="${(padL + fullW + 8).toFixed(1)}" y="${y + 17}" fill="var(--ink)" font-size="12" font-weight="700" font-family="IBM Plex Mono, monospace">${formatUsd(r.fiveYearAllIn)}</text>
+            <text x="${padL}" y="${y + 40}" fill="var(--muted)" font-size="10" font-family="IBM Plex Mono, monospace">Statutory 5-Yr: ${formatUsd(r.fiveYearStatutory)} (${formatUsd(r.formationFee)} + ${formatUsd(r.annualStateFee)}/yr)</text>
+          `;
+        })
+        .join('');
+    }
+
+    function update() {
+      const res = compareWyDeNm({
+        founderType: elFounder.value as FounderResidency,
+        registeredAgentMode: elRa.value as RegisteredAgentMode,
+        bookkeepingMode: elBk.value as BookkeepingMode,
+        planningVcFundraise: elVc.checked,
+        priority: elPriority.value as 'lowest-cost' | 'asset-protection' | 'vc-ready',
+      });
+      latest = res;
+
+      const setT = (id: string, val: string) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      setT('cmp-rec-title', res.recommendationTitle);
+      setT('cmp-rec-reason', res.recommendationReason);
+      setT('cmp-spread-tag', `WY saves ${formatUsd(res.savingsWyVsDe)} · NM saves ${formatUsd(res.savingsNmVsDe)} vs. DE`);
+
+      const cav = document.getElementById('cmp-vc-caveat');
+      if (cav) cav.classList.toggle('hidden', !elVc.checked && elPriority.value !== 'vc-ready');
+
+      const tbody = document.getElementById('cmp-tbody');
+      if (tbody) {
+        tbody.innerHTML = res.rows
+          .map(
+            (r) => `<tr style="${r.code === res.recommendedCode ? 'background:var(--savings-soft)' : ''}">
+              <td class="py-2.5 pr-2 font-bold" style="color:var(--ink)">${r.name} (${r.code})${r.code === res.recommendedCode ? ' ★' : ''}</td>
+              <td class="py-2.5 px-2 text-right font-mono">${formatUsd(r.formationFee)}</td>
+              <td class="py-2.5 px-2 text-right font-mono">${formatUsd(r.annualStateFee)}/yr</td>
+              <td class="py-2.5 px-2 text-right font-mono font-semibold">${formatUsd(r.fiveYearStatutory)}</td>
+              <td class="py-2.5 px-2 text-right font-mono">${formatUsd(r.year1AllIn)}</td>
+              <td class="py-2.5 pl-2 text-right font-mono font-bold" style="color:var(--highlight)">${formatUsd(r.fiveYearAllIn)}</td>
+            </tr>`
+          )
+          .join('');
+      }
+      renderBarSvg(res);
+    }
+
+    [elFounder, elPriority, elRa, elBk, elVc].forEach((el) => el.addEventListener('change', update));
+    document.getElementById('cmp-copy-md')?.addEventListener('click', async () => {
+      const ok = await copySpecMarkdown(
+        'Wyoming vs. Delaware vs. New Mexico 5-Year LLC Cost',
+        latest.rows.map((r) => [
+          `${r.name} (${r.code})`,
+          `Formation ${formatUsd(r.formationFee)} | Annual ${formatUsd(r.annualStateFee)}/yr | 5-Yr Statutory ${formatUsd(r.fiveYearStatutory)} | 5-Yr All-In ${formatUsd(r.fiveYearAllIn)}`,
+        ]),
+        window.location.href
+      );
+      const t = document.getElementById('cmp-toast');
+      if (t) {
+        t.textContent = ok ? 'Copied Markdown table ✓' : 'Copy blocked';
+        setTimeout(() => (t.textContent = ''), 2200);
+      }
+    });
+
+    update();
+  </script>
+</BaseLayout>

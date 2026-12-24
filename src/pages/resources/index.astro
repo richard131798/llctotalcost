@@ -1,0 +1,187 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+
+const guides = [
+  {
+    href: '/resources/wyoming-vs-delaware-vs-new-mexico-non-resident-llc/',
+    category: 'Non-Resident Strategy',
+    title: 'Wyoming vs. Delaware vs. New Mexico for Non-Resident LLCs (2026)',
+    summary:
+      'Exact 5-year statutory cost audit ($50 NM vs. $400 WY vs. $1,610 DE), charging-order rules, US fintech bank acceptance, and why VCs reject Delaware LLCs in favor of C-Corps.',
+    metrics: '$50–$1,610 5-yr statutory · 4 privacy checks',
+  },
+  {
+    href: '/resources/california-800-llc-franchise-tax-and-foreign-llc-trap/',
+    category: 'Domestic Nexus Traps',
+    title: 'California $800 LLC Franchise Tax & the Out-of-State Foreign LLC Trap',
+    summary:
+      'Why forming a Wyoming or Delaware LLC while physically living in California fails to avoid the $800 FTB tax and adds $4,315+ in redundant 5-year fees.',
+    metrics: '$4,070 CA direct vs. $5,000+ foreign trap',
+  },
+  {
+    href: '/resources/irs-form-5472-non-resident-llc-compliance-cost/',
+    category: 'Federal IRS Compliance',
+    title: 'IRS Form 5472 & Pro-Forma 1120 Non-Resident LLC Compliance Cost Guide',
+    summary:
+      'What triggers reportable transactions even at $0 revenue, April 15 filing mechanics, realistic CPA budgets ($800–$1,200/yr), and the $25,000 IRC § 6038A penalty.',
+    metrics: '$25,000 penalty vs. $800/yr CPA budget',
+  },
+  {
+    href: '/resources/cheapest-states-to-form-and-maintain-an-llc-5-year-audit/',
+    category: '51-State Fee Audit',
+    title: 'Cheapest States to Form and Maintain an LLC: 2026 5-Year Audit',
+    summary:
+      'Full ranking of all 50 US states and DC by 5-year statutory total, exposing deceptive low-formation/high-renewal states like California ($70/$800) and Arkansas ($45/$150).',
+    metrics: '51 jurisdictions · $50 to $4,070 range',
+  },
+];
+
+const faqs = [
+  {
+    question: 'Are LLCTotalCost research guides based on primary Secretary of State fee schedules?',
+    answer:
+      'Yes. Every dollar figure in our guides and calculators is verified directly against 2026 state Secretary of State, Division of Corporations, California FTB, and IRS Form 5472 official schedules and reviewed quarterly by Miriam Cho.',
+  },
+  {
+    question: 'Do these guides replace a licensed US attorney or CPA?',
+    answer:
+      'No. LLCTotalCost publishes statutory fee comparisons and operational budgeting guides for planning only. Always confirm entity elections (S-Corp, C-Corp), ECI exposure, or late Form 5472 abatement with a licensed US CPA or business attorney.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'LLCTotalCost Statutory Research Guides',
+    numberOfItems: guides.length,
+    itemListElement: guides.map((g, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: g.title,
+      url: `${SITE.url}${g.href}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Resources', item: `${SITE.url}/resources/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="US LLC Cost Guides & Statutory Research | LLCTotalCost"
+  description="Read verified 2026 research guides on Wyoming vs. Delaware vs. New Mexico LLC costs, California $800 FTB foreign traps, IRS Form 5472 compliance, and 50-state fees."
+  canonical={`${SITE.url}/resources/`}
+  jsonLd={jsonLd}
+  authorSlug="daniel-morales"
+  reviewerSlug="miriam-cho"
+>
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 py-10 space-y-8">
+    <header class="space-y-2 border-b pb-5" style="border-color:var(--border)">
+      <div class="font-mono text-[11px] uppercase tracking-wider" style="color:var(--highlight)">
+        Statutory Research Library · Reviewed 2026-12-24
+      </div>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight" style="color:var(--ink)">
+        US LLC Formation, Franchise Tax &amp; Compliance Research Guides
+      </h1>
+      <p class="text-sm max-w-3xl" style="color:var(--muted)">
+        Evidence-backed deep dives comparing 5-year statutory LLC ownership costs, domestic foreign-qualification traps, and non-resident IRS Form 5472 requirements.
+      </p>
+    </header>
+
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {guides.map((g) => (
+        <article class="registry-sheet p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-mono">
+              <span class="font-bold uppercase" style="color:var(--highlight)">{g.category}</span>
+              <span style="color:var(--muted)">{g.metrics}</span>
+            </div>
+            <h2 class="text-lg font-bold leading-snug" style="color:var(--ink)">
+              <a href={g.href} class="hover:underline">{g.title}</a>
+            </h2>
+            <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--muted)">{g.summary}</p>
+          </div>
+          <a href={g.href} class="text-xs font-bold underline" style="color:var(--highlight)">
+            Read full statutory guide →
+          </a>
+        </article>
+      ))}
+    </section>
+
+    <section class="registry-sheet p-5 space-y-4">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">Interactive LLC Cost Calculators Paired With These Guides</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead>
+            <tr class="border-b font-mono text-[10px] uppercase" style="border-color:var(--border);color:var(--muted)">
+              <th class="py-2 pr-3">Interactive Tool</th>
+              <th class="py-2 px-2">Primary Output</th>
+              <th class="py-2 pl-2 text-right">Launch</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--border)">
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold" style="color:var(--ink)">US LLC 5-Year Cost Configurator</td>
+              <td class="py-2.5 px-2">51-state Year-1 + 5-Yr total, Foreign LLC trap alert, SVG trajectory</td>
+              <td class="py-2.5 pl-2 text-right"><a href="/" class="font-semibold underline" style="color:var(--highlight)">Open Calculator →</a></td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold" style="color:var(--ink)">Wyoming vs. Delaware vs. New Mexico</td>
+              <td class="py-2.5 px-2">Head-to-head 5-yr savings ($50 vs. $400 vs. $1,610 statutory) &amp; VC C-Corp check</td>
+              <td class="py-2.5 pl-2 text-right"><a href="/wyoming-vs-delaware-vs-new-mexico/" class="font-semibold underline" style="color:var(--highlight)">Compare States →</a></td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold" style="color:var(--ink)">Non-Resident US LLC Cost Planner</td>
+              <td class="py-2.5 px-2">EIN without SSN, US address, RA, and Form 5472 / 1065 annual budget</td>
+              <td class="py-2.5 pl-2 text-right"><a href="/non-resident-llc-cost/" class="font-semibold underline" style="color:var(--highlight)">Model Non-Res →</a></td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold" style="color:var(--ink)">51-Jurisdiction Fee Schedule Matrix</td>
+              <td class="py-2.5 px-2">Sortable 50-state + DC statutory fee dataset with CSV &amp; JSON export</td>
+              <td class="py-2.5 pl-2 text-right"><a href="/chart/" class="font-semibold underline" style="color:var(--highlight)">View Matrix →</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pt-2 space-y-2 text-xs" style="color:var(--muted)">
+        <p>
+          Need a state-specific breakdown? Explore all 51 individual state sheets in our <a href="/state/" class="font-semibold underline" style="color:var(--highlight)">50-State + DC LLC Directory</a> or read our <a href="/editorial-policy/" class="font-semibold underline" style="color:var(--highlight)">Editorial Policy</a>.
+        </p>
+        <code class="block font-mono rounded border px-3 py-2" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+          Verification formula: 5-Year Statutory Total = Initial Formation Fee + (Annualized State Fee × 5)
+        </code>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">Resources Library Methodology FAQs</h2>
+      <ul class="list-disc pl-5 space-y-1 text-xs" style="color:var(--muted)">
+        <li>All fees verified against 2026 Secretary of State and IRS Form 5472 primary sources.</li>
+        <li>Every guide links directly to a deterministic browser-local calculator for custom numbers.</li>
+        <li>Zero paid placements alter state rankings or statutory tax math.</li>
+      </ul>
+      {faqs.map((faq) => (
+        <details open class="registry-sheet p-4 text-sm">
+          <summary class="cursor-pointer font-semibold" style="color:var(--ink)">{faq.question}</summary>
+          <p class="mt-2" style="color:var(--muted)">{faq.answer}</p>
+        </details>
+      ))}
+    </section>
+  </div>
+</BaseLayout>

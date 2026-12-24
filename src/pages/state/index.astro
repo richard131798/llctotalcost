@@ -1,0 +1,187 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { LLC_STATES, getState5YrStatutory } from '../../lib/llc-states-data';
+import { formatUsd } from '../../lib/llc-engine';
+
+const allStates = LLC_STATES.map((st) => ({
+  ...st,
+  fiveYearStatutory: getState5YrStatutory(st),
+}));
+
+const anonymousStates = allStates.filter((s) => s.privacyTier === 'Anonymous / High');
+const zeroAnnualStates = allStates.filter((s) => s.annualizedStateFee === 0);
+
+const faqs = [
+  {
+    question: 'Should a US resident form an LLC in their home state or in Wyoming?',
+    answer:
+      'For almost all US residents operating physically from home or an office, forming directly in your home state is cheaper over 5 years. Forming in Wyoming while living in California, Texas, New York, or Florida forces you to register as a Foreign LLC in your home state and pay double annual fees plus an extra Registered Agent.',
+  },
+  {
+    question: 'Which states charge $0 annual LLC report fees in 2026?',
+    answer:
+      'Nine jurisdictions charge $0 ongoing annual report fees in 2026: New Mexico, Missouri, Arizona, Ohio, South Carolina, Alabama, Idaho, Minnesota, Mississippi (domestic), and Texas (under the $2.47M franchise tax threshold, though Texas, Idaho, Minnesota, and Mississippi still require filing a $0 report to stay active).',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'US LLC Formation & 5-Year Cost Directory (50 States + DC)',
+    numberOfItems: allStates.length,
+    itemListElement: allStates.map((st, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: `${st.name} LLC Cost`,
+      url: `${SITE.url}/state/${st.slug}/`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: '51-State Directory', item: `${SITE.url}/state/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="All 50 US States + DC LLC Cost Profiles | LLCTotalCost"
+  description="Browse 2026 LLC formation fees, annual report schedules, foreign qualification costs, and 5-year statutory totals for all 50 US states and District of Columbia."
+  canonical={`${SITE.url}/state/`}
+  jsonLd={jsonLd}
+  authorSlug="daniel-morales"
+  reviewerSlug="miriam-cho"
+>
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 py-8 space-y-8">
+    <header class="space-y-2 border-b pb-5" style="border-color:var(--border)">
+      <div class="font-mono text-[11px] uppercase tracking-wider" style="color:var(--highlight)">
+        Complete 51-Jurisdiction Statutory Directory · 2026 Verified
+      </div>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight" style="color:var(--ink)">
+        50-State + DC US LLC Cost &amp; Statutory Fee Directory
+      </h1>
+      <p class="text-sm max-w-3xl" style="color:var(--muted)">
+        Select any US state or District of Columbia below for an exact 3-founder-profile 5-year cost sheet (DIY US resident, managed domestic LLC, and Non-US Form 5472 founder), foreign-qualification trap math, and statutory agency notes.
+      </p>
+    </header>
+
+    <!-- Summary Badges Table -->
+    <section class="registry-sheet p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-bold" style="color:var(--ink)">Key 2026 Statutory Fee Benchmarks Across 51 Jurisdictions</h2>
+        <div class="flex flex-wrap gap-3 text-xs font-semibold">
+          <a href="/" class="underline" style="color:var(--highlight)">Interactive 5-Year Calculator →</a>
+          <a href="/chart/" class="underline" style="color:var(--savings)">Sortable CSV/JSON Matrix →</a>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs tabular-nums">
+          <thead>
+            <tr class="border-b font-mono text-[10px] uppercase" style="border-color:var(--border);color:var(--muted)">
+              <th class="py-2 pr-3">Category</th>
+              <th class="py-2 px-2">Count</th>
+              <th class="py-2 pl-2">Representative States &amp; 5-Year Statutory Totals</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--border)">
+            <tr>
+              <td class="py-2 pr-3 font-semibold" style="color:var(--ink)">Anonymous / High Privacy States</td>
+              <td class="py-2 px-2 font-mono">{anonymousStates.length} states</td>
+              <td class="py-2 pl-2">New Mexico ($50), Wyoming ($400), Delaware ($1,610), Nevada ($2,175)</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-semibold" style="color:var(--ink)">$0 Annual Report States</td>
+              <td class="py-2 px-2 font-mono">{zeroAnnualStates.length} states</td>
+              <td class="py-2 pl-2">NM ($50), MO ($50), AZ ($50), OH ($99), SC ($110), TX ($300 under $2.47M)</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-semibold" style="color:var(--danger)">High Annual Franchise Tax Traps</td>
+              <td class="py-2 px-2 font-mono">4 states</td>
+              <td class="py-2 pl-2">California ($4,070), Massachusetts ($3,000), Nevada ($2,175), Tennessee ($1,800)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- All 51 State Cards Grid -->
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-bold" style="color:var(--ink)">Browse All 51 US LLC State Fee Sheets (A–Z)</h2>
+        <input
+          id="dir-filter"
+          type="search"
+          placeholder="Quick find state..."
+          aria-label="Filter state directory"
+          class="reg-input px-3 py-1.5 max-w-xs"
+        />
+      </div>
+      <div id="state-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {allStates.map((st) => (
+          <a
+            href={`/state/${st.slug}/`}
+            data-q={`${st.name.toLowerCase()} ${st.code.toLowerCase()}`}
+            class="registry-sheet p-4 hover:border-sky-600 transition-colors flex flex-col justify-between gap-2.5"
+          >
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-bold text-sm" style="color:var(--ink)">{st.name} <span class="font-mono text-[11px]" style="color:var(--muted)">({st.code})</span></span>
+              <span class="font-mono text-xs font-bold" style={st.fiveYearStatutory <= 400 ? 'color:var(--savings)' : st.fiveYearStatutory >= 1600 ? 'color:var(--danger)' : 'color:var(--highlight)'}>
+                {formatUsd(st.fiveYearStatutory)} / 5yr
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono" style="color:var(--muted)">
+              <span>Form: {formatUsd(st.formationFee)}</span>
+              <span>Annual: {formatUsd(st.annualizedStateFee)}/yr</span>
+              <span>Foreign: {formatUsd(st.foreignQualFee)}</span>
+            </div>
+            <p class="text-[11px] line-clamp-2" style="color:var(--muted)">{st.statutoryTrap}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Directory Guidance & FAQs -->
+    <section class="registry-sheet p-6 space-y-4 text-sm leading-relaxed" style="color:var(--muted)">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">Choosing Between Home-State Filing and Remote LLC Jurisdictions</h2>
+      <ul class="list-disc pl-5 space-y-1.5">
+        <li>Use our <a href="/wyoming-vs-delaware-vs-new-mexico/" class="font-semibold underline" style="color:var(--highlight)">Wyoming vs. Delaware vs. New Mexico Calculator</a> if you are a non-US founder with zero US physical nexus.</li>
+        <li>Model IRS Form 5472 ($25,000 late-filing penalty) and EIN setup in the <a href="/non-resident-llc-cost/" class="font-semibold underline" style="color:var(--highlight)">Non-Resident LLC Cost Planner</a>.</li>
+        <li>Export all 51 jurisdictions as CSV or JSON from the <a href="/chart/" class="font-semibold underline" style="color:var(--highlight)">50-State + DC Fee Matrix</a>.</li>
+      </ul>
+      <div class="space-y-3 pt-2">
+        <h2 class="text-lg font-bold" style="color:var(--ink)">US State LLC Directory FAQs</h2>
+        {faqs.map((faq) => (
+          <details open class="rounded-lg border p-4" style="background:var(--surface-alt);border-color:var(--border)">
+            <summary class="cursor-pointer font-semibold" style="color:var(--ink)">{faq.question}</summary>
+            <p class="mt-2">{faq.answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const input = document.getElementById('dir-filter') as HTMLInputElement;
+    const cards = Array.from(document.querySelectorAll<HTMLAnchorElement>('#state-cards-grid a'));
+    input?.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      cards.forEach((c) => {
+        c.style.display = !q || (c.dataset.q || '').includes(q) ? '' : 'none';
+      });
+    });
+  </script>
+</BaseLayout>

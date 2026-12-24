@@ -1,0 +1,133 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const authors = Array.isArray((SITE as any).authors) ? (SITE as any).authors : [];
+const metrics = Array.isArray((SITE as any).aboutMetrics) ? (SITE as any).aboutMetrics : [];
+const lastUpdated = String((SITE as any).lastUpdated || '2026-12-24');
+const reviewer = authors.find((a: any) => a.isReviewer) || authors[0];
+
+const aboutLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: `About ${SITE.name}`,
+  url: `${SITE.url}/about/`,
+  dateModified: lastUpdated,
+  lastReviewed: lastUpdated,
+  ...(reviewer
+    ? {
+        reviewedBy: {
+          '@type': 'Person',
+          '@id': `${SITE.url}/authors/${reviewer.slug}/#person`,
+          name: reviewer.name,
+          url: `${SITE.url}/authors/${reviewer.slug}/`,
+        },
+      }
+    : {}),
+  mainEntity: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    logo: `${SITE.url}/og-cover.png`,
+    email: SITE.email,
+    foundingDate: String((SITE as any).foundedYear || SITE.year),
+    description: SITE.description,
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: SITE.email,
+      url: `${SITE.url}/contact/`,
+    },
+  },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'About', item: `${SITE.url}/about/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="About LLCTotalCost | 51-State LLC Cost Research"
+  description="Who builds LLCTotalCost, how we audit 50-state + DC Secretary of State LLC fee schedules, our non-law-firm disclaimer, and how to report updates."
+  jsonLd={[aboutLd, breadcrumbLd]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-8 text-sm leading-relaxed" style="color:var(--muted)">
+    <header class="space-y-3 border-b pb-6" style="border-color:var(--border)">
+      <p class="font-mono text-xs font-semibold uppercase tracking-wider" style="color:var(--highlight)">About LLCTotalCost</p>
+      <h1 class="font-display text-3xl font-bold tracking-tight" style="color:var(--ink)">About {SITE.name}</h1>
+      <p class="text-base" style="color:var(--ink)">
+        {SITE.name} ({SITE.domain}) builds deterministic browser-local calculators and 51-jurisdiction statutory fee references so domestic and non-US founders can budget 5-year US LLC formation, annual report, franchise tax, and Form 5472 costs transparently before filing.
+      </p>
+      <p class="text-xs">Last updated: <span class="font-mono">{lastUpdated}</span> · <a href="/changelog/" class="underline font-medium" style="color:var(--highlight)">View Statutory Changelog</a></p>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">LLCTotalCost Scope &amp; Non-Law-Firm Boundary</h2>
+      <p>
+        We track primary Secretary of State formation fees, annual and biennial report schedules, franchise tax minimums (such as California's $800 FTB tax and Delaware's $300 Alternative Entity Tax), foreign qualification double-fee traps, and federal IRS Form 5472 budgeting parameters.
+      </p>
+      <p>
+        <strong style="color:var(--ink)">Explicit Scope Notice:</strong> {SITE.name} is an independent statutory fee and compliance cost research tool. We are <strong style="color:var(--ink)">not</strong> a law firm, registered agent, or licensed CPA firm, and our outputs do not constitute legal or tax advice.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">LLCTotalCost Operational Facts (2026)</h2>
+      <div class="overflow-x-auto rounded-lg border" style="border-color:var(--border);background:var(--surface)">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <tbody>
+            {metrics.map((m: any) => (
+              <tr class="border-b last:border-b-0" style="border-color:var(--border)">
+                <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">{m.label}</th>
+                <td class="px-4 py-2.5 font-mono">{m.value}</td>
+                <td class="px-4 py-2.5 text-right text-xs opacity-75">as of {m.asOf}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">How Our 51-Jurisdiction Calculators Are Verified</h2>
+      <p>
+        Every calculator formula is covered by automated unit assertions and reviewed against official state agency fee schedules before release. Read our full standards on{' '}
+        <a href="/editorial-policy/" class="font-semibold underline" style="color:var(--highlight)">Editorial Policy</a>,{' '}
+        <a href="/data-handling/" class="font-semibold underline" style="color:var(--highlight)">How We Handle Your Data</a>, and{' '}
+        <a href="/changelog/" class="font-semibold underline" style="color:var(--highlight)">Changelog</a>.
+      </p>
+    </section>
+
+    <section class="space-y-4">
+      <div class="flex items-baseline justify-between gap-2">
+        <h2 class="text-lg font-bold" style="color:var(--ink)">The Researchers Behind LLCTotalCost</h2>
+        <a href="/authors/" class="text-xs font-semibold underline" style="color:var(--highlight)">All contributors →</a>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        {authors.map((person: any) => (
+          <div class="registry-sheet p-4 space-y-2">
+            <div class="font-semibold" style="color:var(--ink)">
+              <a href={`/authors/${person.slug}/`} class="hover:underline">{person.name}</a>
+            </div>
+            <div class="text-xs font-medium" style="color:var(--highlight)">{person.role}</div>
+            <p class="text-xs leading-relaxed">{person.bio}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="registry-sheet-alt p-5 space-y-2">
+      <h2 class="text-base font-bold" style="color:var(--ink)">Report a State Fee Change or Correction</h2>
+      <p>
+        Did a state legislature adjust an LLC filing or annual report fee? Visit our{' '}
+        <a href="/contact/" class="font-semibold underline" style="color:var(--highlight)">Contact page</a> or email{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:var(--highlight)">{SITE.email}</a>. We respond within {(SITE as any).editorial?.responseTime || '2 business days'}.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

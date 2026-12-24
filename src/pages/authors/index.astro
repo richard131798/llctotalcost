@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+
+const authors = Array.isArray((SITE as any).authors) ? (SITE as any).authors : [];
+const lastUpdated = String((SITE as any).lastUpdated || '2026-12-24');
+
+const collectionLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: `Authors & Statutory Reviewers | ${SITE.name}`,
+  url: `${SITE.url}/authors/`,
+  dateModified: lastUpdated,
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: authors.map((person: any, idx: number) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: person.name,
+      url: `${SITE.url}/authors/${person.slug}/`,
+    })),
+  },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Authors', item: `${SITE.url}/authors/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="Authors & Statutory Reviewers | LLCTotalCost"
+  description="Meet Daniel Morales and Miriam Cho, the named state filing researcher and statutory schedule reviewer maintaining LLCTotalCost."
+  jsonLd={[collectionLd, breadcrumbLd]}
+>
+  <section class="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-8 text-sm leading-relaxed" style="color:var(--muted)">
+    <header class="space-y-3 border-b pb-6" style="border-color:var(--border)">
+      <p class="font-mono text-xs font-semibold uppercase tracking-wider" style="color:var(--highlight)">Named Contributors</p>
+      <h1 class="font-display text-3xl font-bold tracking-tight" style="color:var(--ink)">LLCTotalCost Authors &amp; Statutory Reviewers</h1>
+      <p>
+        Every 51-state calculator, fee matrix, and research guide on {SITE.name} is authored and reviewed by named contributors under our{' '}
+        <a href="/editorial-policy/" class="font-semibold underline" style="color:var(--highlight)">Editorial Policy</a>. Neither contributor is an attorney or licensed CPA; both publish verifiable public-record fee schedules for budgeting purposes.
+      </p>
+    </header>
+
+    <div class="grid gap-5">
+      {authors.map((person: any) => (
+        <article class="registry-sheet p-5 space-y-3">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="text-lg font-bold" style="color:var(--ink)">
+              <a href={`/authors/${person.slug}/`} class="hover:underline">{person.name} ({person.role})</a>
+            </h2>
+            <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="background:var(--surface-alt);color:var(--highlight)">
+              {person.isReviewer ? 'Statutory Reviewer' : 'Lead Researcher'}
+            </span>
+          </div>
+          <p class="text-xs font-medium" style="color:var(--ink)">{person.location} · {person.yearsExperience}</p>
+          <p>{person.bio}</p>
+          {Array.isArray(person.expertise) && person.expertise.length > 0 && (
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              {person.expertise.map((topic: string) => (
+                <span class="text-xs px-2 py-0.5 rounded border" style="border-color:var(--border);background:var(--surface-alt)">{topic}</span>
+              ))}
+            </div>
+          )}
+          <div class="pt-1">
+            <a href={`/authors/${person.slug}/`} class="text-xs font-semibold underline" style="color:var(--highlight)">
+              View full contributor profile for {person.name} →
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

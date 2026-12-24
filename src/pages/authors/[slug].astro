@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE, type SiteAuthor } from '../../config/site';
+
+export function getStaticPaths() {
+  const authors = Array.isArray((SITE as any).authors) ? ((SITE as any).authors as SiteAuthor[]) : [];
+  return authors.map((author) => ({
+    params: { slug: author.slug },
+    props: { author },
+  }));
+}
+
+interface Props {
+  author: SiteAuthor;
+}
+
+const { author } = Astro.props;
+const lastUpdated = String((SITE as any).lastUpdated || '2026-12-24');
+
+const profileLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  name: `${author.name} — ${SITE.name}`,
+  url: `${SITE.url}/authors/${author.slug}/`,
+  dateModified: lastUpdated,
+  mainEntity: {
+    '@type': 'Person',
+    '@id': `${SITE.url}/authors/${author.slug}/#person`,
+    name: author.name,
+    jobTitle: author.role,
+    description: author.bio,
+    url: `${SITE.url}/authors/${author.slug}/`,
+    worksFor: {
+      '@type': 'Organization',
+      name: SITE.name,
+      url: SITE.url,
+    },
+    ...(Array.isArray(author.expertise) && author.expertise.length ? { knowsAbout: author.expertise } : {}),
+  },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Authors', item: `${SITE.url}/authors/` },
+    { '@type': 'ListItem', position: 3, name: author.name, item: `${SITE.url}/authors/${author.slug}/` },
+  ],
+};
+
+const pageTitle = `${author.name} — ${author.isReviewer ? 'Reviewer' : 'Researcher'} | LLCTotalCost`;
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={`${author.name}, ${author.role} at ${SITE.name}. Areas of statutory fee research, verification scope, and editorial standards.`}
+  jsonLd={[profileLd, breadcrumbLd]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-8 text-sm leading-relaxed" style="color:var(--muted)">
+    <header class="space-y-2 border-b pb-6" style="border-color:var(--border)">
+      <p class="font-mono text-xs font-semibold uppercase tracking-wider" style="color:var(--highlight)">
+        {author.isReviewer ? 'Statutory Reviewer Profile' : 'Lead Researcher Profile'}
+      </p>
+      <h1 class="font-display text-3xl font-bold tracking-tight" style="color:var(--ink)">{author.name}</h1>
+      <p class="text-sm font-medium" style="color:var(--ink)">
+        {author.role} at {SITE.name} · {author.location} · {author.yearsExperience}
+      </p>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">{author.name}: Research Background &amp; Credentials Disclosure</h2>
+      <p>{author.bio}</p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">{author.name}: Core Statutory Focus Areas</h2>
+      <ul class="list-disc pl-5 space-y-1.5">
+        {author.expertise.map((topic) => (
+          <li>{topic}</li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">{author.name}: Tools &amp; Guides on LLCTotalCost</h2>
+      <ul class="list-disc pl-5 space-y-1.5">
+        <li><a href="/" class="font-semibold underline" style="color:var(--highlight)">US LLC Formation, Annual Fee &amp; 5-Year Cost Configurator</a></li>
+        <li><a href="/chart/" class="font-semibold underline" style="color:var(--highlight)">51-Jurisdiction LLC Statutory Fee Matrix (CSV/JSON)</a></li>
+        <li><a href="/resources/" class="font-semibold underline" style="color:var(--highlight)">LLCTotalCost Statutory Research Guides</a></li>
+        <li><a href="/changelog/" class="font-semibold underline" style="color:var(--highlight)">Dated Fee Updates &amp; Verification Changelog</a></li>
+      </ul>
+    </section>
+
+    <section class="registry-sheet-alt p-5 space-y-2">
+      <h2 class="text-base font-bold" style="color:var(--ink)">{author.name}: Editorial &amp; Verification Policy</h2>
+      <p>
+        All research published or verified by {author.name} follows our{' '}
+        <a href="/editorial-policy/" class="font-semibold underline" style="color:var(--highlight)">Editorial Policy</a> and{' '}
+        <a href="/data-handling/" class="font-semibold underline" style="color:var(--highlight)">Data Handling Policy</a>.
+        View all contributors on our <a href="/authors/" class="font-semibold underline" style="color:var(--highlight)">Authors directory</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

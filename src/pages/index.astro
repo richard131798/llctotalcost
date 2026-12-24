@@ -1,0 +1,1107 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolLandingGuide from '../components/ToolLandingGuide.astro';
+import EmbedWidgetSnippets from '../components/EmbedWidgetSnippets.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import { SITE } from '../config/site';
+import { buildHomeJsonLd } from '../lib/home-schema';
+import { LLC_STATES } from '../lib/llc-states-data';
+import { calculateLlc5YearCost, formatUsd } from '../lib/llc-engine';
+
+const initialResult = calculateLlc5YearCost({
+  formationState: 'WY',
+  operatingState: 'REMOTE',
+  founderType: 'non-resident',
+  registeredAgentMode: 'managed',
+  bookkeepingMode: 'cpa-5472',
+  includeDomainEmail: true,
+});
+
+const featuredCodes = ['WY', 'DE', 'NM', 'CA', 'TX', 'FL', 'NY', 'NV', 'IL', 'MA', 'WA', 'OH'];
+const featuredStates = featuredCodes
+  .map((c) => LLC_STATES.find((s) => s.code === c))
+  .filter((s): s is NonNullable<typeof s> => Boolean(s));
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` }],
+};
+
+const homeJsonLd = [...buildHomeJsonLd(), breadcrumbLd];
+---
+
+<BaseLayout
+  title="US LLC Formation & 5-Year Cost Calculator | LLCTotalCost"
+  description="Calculate 2026 US LLC formation fees, annual reports, franchise taxes, Foreign LLC traps, and Non-Resident Form 5472 costs across all 50 states + DC."
+  canonical={`${SITE.url}/`}
+  jsonLd={homeJsonLd}
+  authorSlug="daniel-morales"
+  reviewerSlug="miriam-cho"
+  nextSteps={[
+    {
+      label: 'Comparison Tool',
+      title: 'Wyoming vs. Delaware vs. New Mexico',
+      href: '/wyoming-vs-delaware-vs-new-mexico/',
+      desc: 'Compare 5-year statutory fees, anonymous privacy, and VC C-Corp trade-offs side by side.',
+    },
+    {
+      label: '51-State Matrix',
+      title: '51-Jurisdiction LLC Fee Matrix',
+      href: '/chart/',
+      desc: 'Sort and filter all 50 states + DC by formation fee, annual tax, and 5-year statutory total.',
+    },
+    {
+      label: 'IRS Compliance',
+      title: 'IRS Form 5472 Compliance Estimator',
+      href: '/form-5472-compliance-cost/',
+      desc: 'Budget foreign-owned disregarded LLC filings and quantify the $25,000 IRC § 6038A late penalty.',
+    },
+  ]}
+>
+  <div class="mx-auto max-w-6xl px-3.5 sm:px-6 pt-5 pb-16 md:pb-10 space-y-5">
+    <!-- Band 0: Registry Header, Founder Toggle & 4 Scenario Presets -->
+    <section class="space-y-3" data-track-sec="workbench-header">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3">
+        <div class="space-y-1 max-w-2xl">
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-wider" style="color:var(--highlight)">
+            <span>50 States + DC · 2026 SOS Fee Schedule</span>
+            <span aria-hidden="true">·</span>
+            <span style="color:var(--muted)">100% Browser-Local</span>
+          </div>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight leading-tight" style="color:var(--ink)">
+            US LLC Formation, Annual Fee &amp; 5-Year Cost Calculator
+          </h1>
+        </div>
+
+        <!-- Primary US Resident vs. Non-US Founder Toggle -->
+        <div
+          role="group"
+          aria-label="Founder residency mode"
+          class="inline-grid grid-cols-2 rounded-lg border p-1 shrink-0 w-full sm:w-auto"
+          style="background:var(--surface);border-color:var(--border)"
+        >
+          <button
+            type="button"
+            id="founder-us-btn"
+            data-founder="us-resident"
+            class="spring-press rounded-md px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors"
+            style="color:var(--muted)"
+          >
+            US Resident
+          </button>
+          <button
+            type="button"
+            id="founder-nonres-btn"
+            data-founder="non-resident"
+            class="spring-press rounded-md px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors"
+            style="background:var(--accent);color:var(--accent-ink)"
+          >
+            Non-US Founder (Form 5472)
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Scenario Presets -->
+      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Quick LLC scenarios">
+        <span class="text-[11px] font-mono uppercase tracking-wider mr-1" style="color:var(--muted)">Presets:</span>
+        <button
+          type="button"
+          class="preset-btn spring-press rounded-md border px-2.5 py-1 text-xs font-semibold cursor-pointer"
+          data-preset="nonres-wy"
+          style="background:var(--highlight-soft);border-color:var(--highlight);color:var(--ink)"
+        >
+          Non-Resident · Wyoming
+        </button>
+        <button
+          type="button"
+          class="preset-btn spring-press rounded-md border px-2.5 py-1 text-xs font-semibold cursor-pointer"
+          data-preset="startup-de"
+          style="background:var(--surface);border-color:var(--border);color:var(--ink)"
+        >
+          US Startup · Delaware
+        </button>
+        <button
+          type="button"
+          class="preset-btn spring-press rounded-md border px-2.5 py-1 text-xs font-semibold cursor-pointer"
+          data-preset="solo-ca"
+          style="background:var(--surface);border-color:var(--border);color:var(--ink)"
+        >
+          Solo US · Home State CA
+        </button>
+        <button
+          type="button"
+          class="preset-btn spring-press rounded-md border px-2.5 py-1 text-xs font-semibold cursor-pointer"
+          data-preset="lowcost-nm"
+          style="background:var(--surface);border-color:var(--border);color:var(--ink)"
+        >
+          Lowest-Cost · New Mexico
+        </button>
+      </div>
+    </section>
+
+    <!-- Band 1 + 2: Sidebar-Anchored Corporate Registry Configurator -->
+    <section class="configurator-grid" id="llc-configurator" data-track-sec="llc-configurator">
+      <!-- Left Control Panel (280px on desktop) -->
+      <aside class="registry-sheet p-4 space-y-4">
+        <div class="flex items-center justify-between border-b pb-2.5" style="border-color:var(--border)">
+          <span class="font-mono text-[11px] font-bold uppercase tracking-wider" style="color:var(--ink)">
+            Entity Parameters
+          </span>
+          <span id="sidebar-privacy-pill" class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded" style="background:var(--savings-soft);color:var(--savings)">
+            Anonymous / High
+          </span>
+        </div>
+
+        <!-- Formation State -->
+        <div class="space-y-1.5">
+          <label for="formation-state" class="block text-xs font-semibold" style="color:var(--ink)">
+            1. Formation State (51 Jurisdictions)
+          </label>
+          <select id="formation-state" name="formationState" class="reg-select px-2.5 py-2 font-medium">
+            {LLC_STATES.map((st) => (
+              <option value={st.code} selected={st.code === 'WY'}>
+                {st.name} (${st.formationFee} + ${st.annualizedStateFee}/yr)
+              </option>
+            ))}
+          </select>
+          <p id="formation-agency-hint" class="text-[11px] leading-snug" style="color:var(--muted)">
+            Wyoming Secretary of State · Instant online
+          </p>
+        </div>
+
+        <!-- Home / Operating State -->
+        <div class="space-y-1.5">
+          <label for="operating-state" class="block text-xs font-semibold" style="color:var(--ink)">
+            2. Home / Physical Operating State
+          </label>
+          <select id="operating-state" name="operatingState" class="reg-select px-2.5 py-2 font-medium">
+            <option value="REMOTE" selected>Remote / Outside US (No US Physical Nexus)</option>
+            {LLC_STATES.map((st) => (
+              <option value={st.code}>
+                {st.name} (Foreign reg: ${st.foreignQualFee})
+              </option>
+            ))}
+          </select>
+          <p class="text-[11px] leading-snug" style="color:var(--muted)">
+            Selecting a US state different from Formation State models Foreign LLC double fees.
+          </p>
+        </div>
+
+        <!-- Registered Agent Mode -->
+        <fieldset class="space-y-1.5">
+          <legend class="text-xs font-semibold" style="color:var(--ink)">3. Registered Agent Mode</legend>
+          <div class="space-y-1.5">
+            <label
+              id="ra-self-label"
+              class="flex items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-xs cursor-pointer opacity-50"
+              style="border-color:var(--border);background:var(--surface-alt)"
+            >
+              <span class="flex items-center gap-2">
+                <input type="radio" name="raMode" value="self" id="ra-self" disabled />
+                <span>Self-Appointed <span id="ra-self-note" class="text-[10px]" style="color:var(--danger)">(US only)</span></span>
+              </span>
+              <span class="font-mono font-semibold">$0/yr</span>
+            </label>
+            <label class="flex items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-xs cursor-pointer" style="border-color:var(--border);background:var(--surface)">
+              <span class="flex items-center gap-2">
+                <input type="radio" name="raMode" value="budget" id="ra-budget" />
+                <span>Budget Commercial RA</span>
+              </span>
+              <span class="font-mono font-semibold">$49/yr</span>
+            </label>
+            <label class="flex items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-xs cursor-pointer" style="border-color:var(--border);background:var(--surface)">
+              <span class="flex items-center gap-2">
+                <input type="radio" name="raMode" value="managed" id="ra-managed" checked />
+                <span>Managed RA + Compliance</span>
+              </span>
+              <span class="font-mono font-semibold">$125/yr</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Bookkeeping & Tax Filing -->
+        <div class="space-y-1.5">
+          <label for="bookkeeping-mode" class="block text-xs font-semibold" style="color:var(--ink)">
+            4. Bookkeeping &amp; Federal Tax Filing
+          </label>
+          <select id="bookkeeping-mode" name="bookkeepingMode" class="reg-select px-2.5 py-2 font-medium">
+            <option value="diy">DIY Spreadsheets &amp; Self-Filing ($0/yr)</option>
+            <option value="software">Cloud Bookkeeping Software ($240/yr)</option>
+            <option value="cpa-5472" selected>Managed Non-Res CPA &amp; Form 5472 ($800/yr)</option>
+          </select>
+        </div>
+
+        <!-- Custom Domain & Business Email -->
+        <label class="flex items-center justify-between gap-2 rounded-md border px-2.5 py-2 text-xs cursor-pointer" style="border-color:var(--border);background:var(--surface-alt)">
+          <span class="flex items-center gap-2 font-medium" style="color:var(--ink)">
+            <input type="checkbox" id="include-domain" name="includeDomain" checked />
+            <span>Custom Domain &amp; Business Email</span>
+          </span>
+          <span class="font-mono font-semibold">+$15/yr</span>
+        </label>
+
+        <div class="pt-1 border-t text-[11px] leading-snug" style="border-color:var(--border);color:var(--muted)">
+          <strong style="color:var(--ink)">YMYL Notice:</strong> Statutory fee &amp; compliance cost estimator only — not a law firm, registered agent, or CPA.
+        </div>
+      </aside>
+
+      <!-- Right Fluid Registry Canvas -->
+      <div class="space-y-3.5 min-w-0">
+        <!-- KPI Ribbon + Non-Resident Form 5472 Penalty Badge -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div class="registry-sheet p-3.5 space-y-1">
+            <div class="font-mono text-[10px] uppercase tracking-wider font-semibold" style="color:var(--muted)">Year-1 Total</div>
+            <div id="kpi-year1" class="font-mono text-2xl font-bold tabular-nums" style="color:var(--ink)">
+              {formatUsd(initialResult.year1Total)}
+            </div>
+            <div id="kpi-year1-sub" class="text-[11px] truncate" style="color:var(--muted)">
+              Incl. $100 WY filing
+            </div>
+          </div>
+
+          <div class="registry-sheet p-3.5 space-y-1">
+            <div class="font-mono text-[10px] uppercase tracking-wider font-semibold" style="color:var(--muted)">Years 2–5 / Yr</div>
+            <div id="kpi-annual" class="font-mono text-2xl font-bold tabular-nums" style="color:var(--highlight)">
+              {formatUsd(initialResult.annualRecurring)}
+            </div>
+            <div id="kpi-annual-sub" class="text-[11px] truncate" style="color:var(--muted)">
+              State $60 + Ops $940
+            </div>
+          </div>
+
+          <div class="registry-sheet p-3.5 space-y-1" style="border-color:var(--highlight)">
+            <div class="font-mono text-[10px] uppercase tracking-wider font-semibold" style="color:var(--highlight)">5-Year Total Cost</div>
+            <div id="kpi-5yr" class="font-mono text-2xl font-bold tabular-nums" style="color:var(--ink)">
+              {formatUsd(initialResult.fiveYearTotal)}
+            </div>
+            <div id="kpi-5yr-sub" class="text-[11px] truncate" style="color:var(--muted)">
+              Statutory only: $400
+            </div>
+          </div>
+
+          <div class="registry-sheet p-3.5 space-y-1" style="background:var(--savings-soft);border-color:var(--savings)">
+            <div class="font-mono text-[10px] uppercase tracking-wider font-semibold" style="color:var(--savings)">5-Yr Savings vs DE / CA</div>
+            <div id="kpi-savings" class="font-mono text-xl font-bold tabular-nums" style="color:var(--savings)">
+              +{formatUsd(initialResult.savingsVsDelaware)} vs DE
+            </div>
+            <div id="kpi-savings-ca" class="text-[11px] font-mono tabular-nums truncate" style="color:var(--ink)">
+              +{formatUsd(initialResult.savingsVsCalifornia)} vs CA
+            </div>
+          </div>
+        </div>
+
+        <!-- Non-Resident Form 5472 $25,000 Penalty Compliance Badge -->
+        <div
+          id="badge-5472"
+          class="rounded-lg border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+          style="background:var(--danger-soft);border-color:var(--danger);color:var(--ink)"
+        >
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-[10px] font-bold uppercase px-2 py-0.5 rounded shrink-0" style="background:var(--danger);color:#FFFFFF">
+              IRC § 6038A
+            </span>
+            <span class="font-medium">
+              <strong>Non-Resident Form 5472 Active:</strong> Foreign-owned single-member LLCs must file Form 5472 + Pro-Forma 1120 every April 15 (<strong style="color:var(--danger)">$25,000 late-filing penalty</strong>).
+            </span>
+          </div>
+          <a href="/form-5472-compliance-cost/" class="font-semibold underline whitespace-nowrap shrink-0" style="color:var(--danger)">
+            5472 Estimator →
+          </a>
+        </div>
+
+        <!-- First-Fold Matched Formation & Compliance Card (firstGoY <= 520px on desktop) -->
+        <div
+          class="registry-sheet p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          style="border-left:4px solid var(--highlight)"
+          data-track-sec="first-fold-partner-card"
+        >
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-[10px] font-bold uppercase px-1.5 py-0.5 rounded" style="background:var(--highlight-soft);color:var(--highlight)">
+                Matched Stack
+              </span>
+              <span id="partner-headline" class="text-xs sm:text-sm font-bold" style="color:var(--ink)">
+                Non-Resident Wyoming LLC + EIN + Form 5472 Compliance
+              </span>
+            </div>
+            <p id="partner-sub" class="text-xs leading-snug" style="color:var(--muted)">
+              Compare turnkey formation + IRS Form 5472 filing, DIY state Operating Agreements, or bank-ready LLC domains.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <a
+              href="/api/go?p=doola-formation"
+              target="_blank"
+              rel="sponsored nofollow noopener"
+              class="ui-btn-highlight spring-press px-3 py-1.5 text-xs font-bold whitespace-nowrap"
+            >
+              doola Formation + 5472 →
+            </a>
+            <a
+              href="/api/go?p=uslegalforms-llc"
+              target="_blank"
+              rel="sponsored nofollow noopener"
+              class="spring-press rounded-md border px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap"
+              style="border-color:var(--border);background:var(--surface-alt);color:var(--ink)"
+            >
+              US Legal Forms
+            </a>
+            <a
+              href="/api/go?p=namecheap-llc-domains"
+              target="_blank"
+              rel="sponsored nofollow noopener"
+              class="spring-press rounded-md border px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap"
+              style="border-color:var(--border);background:var(--surface-alt);color:var(--ink)"
+            >
+              LLC Domain ($15/yr)
+            </a>
+          </div>
+        </div>
+
+        <!-- Foreign Qualification / State Statutory Trap Alert Box -->
+        <div
+          id="warnings-box"
+          class="hidden rounded-lg border px-3.5 py-2.5 text-xs space-y-1"
+          style="background:var(--danger-soft);border-color:var(--danger);color:var(--ink)"
+        ></div>
+
+        <!-- Live Inline SVG 5-Year Cumulative Cost Trajectory -->
+        <div class="registry-sheet p-4 space-y-2.5" id="trajectory-card">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold" style="color:var(--ink)">
+                5-Year Cumulative LLC Cost Trajectory (Selected vs. WY, DE &amp; NM)
+              </h2>
+              <p class="text-[11px]" style="color:var(--muted)">
+                Cumulative all-in outflow across Years 1–5 under your exact Registered Agent, Bookkeeping, and Nexus settings.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono">
+              <span class="inline-flex items-center gap-1.5"><span class="inline-block h-2.5 w-2.5 rounded-full" style="background:var(--danger)"></span><span id="legend-sel">Selected (WY)</span></span>
+              <span class="inline-flex items-center gap-1.5"><span class="inline-block h-2.5 w-2.5 rounded-full" style="background:var(--highlight)"></span><span>Wyoming</span></span>
+              <span class="inline-flex items-center gap-1.5"><span class="inline-block h-2.5 w-2.5 rounded-full" style="background:var(--ink)"></span><span>Delaware</span></span>
+              <span class="inline-flex items-center gap-1.5"><span class="inline-block h-2.5 w-2.5 rounded-full" style="background:var(--savings)"></span><span>New Mexico</span></span>
+            </div>
+          </div>
+          <div class="w-full overflow-hidden">
+            <svg
+              id="trajectory-svg"
+              viewBox="0 0 680 225"
+              class="w-full h-auto block"
+              role="img"
+              aria-label="5-Year Cumulative US LLC Cost Trajectory comparing Selected State against Wyoming, Delaware, and New Mexico"
+            ></svg>
+          </div>
+        </div>
+
+        <!-- Itemized 5-Year Ledger Table + Safari-Safe Action Bar -->
+        <div class="registry-sheet p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold" style="color:var(--ink)">Itemized 5-Year Filing &amp; Compliance Schedule</h2>
+            <span id="statute-ref-tag" class="font-mono text-[11px]" style="color:var(--muted)">Wyo. Stat. § 17-29-201 &amp; § 17-29-209</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs tabular-nums">
+              <thead>
+                <tr class="border-b font-mono text-[10px] uppercase tracking-wider" style="border-color:var(--border);color:var(--muted)">
+                  <th class="py-2 pr-3">Cost Component</th>
+                  <th class="py-2 px-2 text-right">Year 1</th>
+                  <th class="py-2 px-2 text-right">Years 2–5 / Yr</th>
+                  <th class="py-2 pl-2 text-right">5-Year Total</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-tbody" class="divide-y" style="border-color:var(--border)">
+                <tr>
+                  <td class="py-2 pr-3 font-medium" style="color:var(--ink)">Formation State Filing &amp; Annual Reports (WY)</td>
+                  <td class="py-2 px-2 text-right font-mono">$160</td>
+                  <td class="py-2 px-2 text-right font-mono">$60</td>
+                  <td class="py-2 pl-2 text-right font-mono font-semibold">$400</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3" style="color:var(--muted)">Registered Agent (Managed)</td>
+                  <td class="py-2 px-2 text-right font-mono">$125</td>
+                  <td class="py-2 px-2 text-right font-mono">$125</td>
+                  <td class="py-2 pl-2 text-right font-mono">$625</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3" style="color:var(--muted)">Bookkeeping &amp; Federal Tax Filing (CPA &amp; 5472)</td>
+                  <td class="py-2 px-2 text-right font-mono">$800</td>
+                  <td class="py-2 px-2 text-right font-mono">$800</td>
+                  <td class="py-2 pl-2 text-right font-mono">$4,000</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3" style="color:var(--muted)">Custom Domain &amp; Business Email</td>
+                  <td class="py-2 px-2 text-right font-mono">$15</td>
+                  <td class="py-2 px-2 text-right font-mono">$15</td>
+                  <td class="py-2 pl-2 text-right font-mono">$75</td>
+                </tr>
+                <tr class="font-bold" style="background:var(--surface-alt);color:var(--ink)">
+                  <td class="py-2 px-2">Total Projected Outflow</td>
+                  <td class="py-2 px-2 text-right font-mono">$1,100</td>
+                  <td class="py-2 px-2 text-right font-mono">$1,000</td>
+                  <td class="py-2 px-2 text-right font-mono">$5,100</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p id="state-trap-note" class="text-xs leading-relaxed pt-1" style="color:var(--muted)">
+            <strong style="color:var(--ink)">State Statutory Note:</strong> {initialResult.formationState.statutoryTrap}
+          </p>
+
+          <!-- Safari-Safe Action Bar -->
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t" style="border-color:var(--border)">
+            <button type="button" id="btn-copy-budget" class="spring-press rounded-md border px-2.5 py-1.5 text-xs font-semibold cursor-pointer" style="border-color:var(--border);background:var(--surface-alt);color:var(--ink)">
+              Copy Filing Budget
+            </button>
+            <button type="button" id="btn-copy-memo" class="spring-press rounded-md border px-2.5 py-1.5 text-xs font-semibold cursor-pointer" style="border-color:var(--border);background:var(--surface-alt);color:var(--ink)">
+              Copy Founder Memo
+            </button>
+            <button type="button" id="btn-copy-link" class="spring-press rounded-md border px-2.5 py-1.5 text-xs font-semibold cursor-pointer" style="border-color:var(--border);background:var(--surface-alt);color:var(--ink)">
+              Copy Share Link
+            </button>
+            <button type="button" id="btn-copy-reddit" class="spring-press rounded-md border px-2.5 py-1.5 text-xs font-semibold cursor-pointer" style="border-color:var(--border);background:var(--surface-alt);color:var(--ink)">
+              Copy Reddit Table (MD)
+            </button>
+            <button type="button" id="btn-save-png" class="ui-btn-primary spring-press px-3 py-1.5 text-xs font-bold cursor-pointer">
+              Save PNG
+            </button>
+            <span id="action-toast" class="text-xs font-mono font-semibold" style="color:var(--savings)" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Popular State Quick Links + Sub-Tools Hub -->
+    <section class="registry-sheet p-5 space-y-4" data-track-sec="popular-states">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="text-base font-bold" style="color:var(--ink)">
+          Popular US LLC State Fee Profiles (2026 Verified Schedules)
+        </h2>
+        <div class="flex items-center gap-3 text-xs font-semibold">
+          <a href="/chart/" class="underline" style="color:var(--highlight)">Sortable 51-State Fee Matrix →</a>
+          <a href="/state/" class="underline" style="color:var(--savings)">All 51 State Pages →</a>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 text-xs">
+        {featuredStates.map((st) => (
+          <a
+            href={`/state/${st.slug}/`}
+            class="rounded-lg border p-2.5 hover:border-sky-600 transition-colors flex flex-col justify-between gap-1"
+            style="border-color:var(--border);background:var(--surface-alt)"
+          >
+            <span class="font-bold" style="color:var(--ink)">{st.name}</span>
+            <span class="font-mono text-[11px]" style="color:var(--muted)">
+              ${st.formationFee} + ${st.annualizedStateFee}/yr
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- 9-Block Tool Landing Guide -->
+    <ToolLandingGuide
+      toolName="LLCTotalCost 5-Year Configurator"
+      authorSlug="daniel-morales"
+      reviewerSlug="miriam-cho"
+      lastTested="2026-12-24"
+      headings={{
+        directAnswer: 'Direct Summary: True 5-Year US LLC Ownership Cost in 2026',
+        howToUse: 'How to Model Your Exact 5-Year LLC Budget',
+        workedExample: 'Worked Example: Non-Resident Wyoming LLC vs. California Foreign-Qualification Trap',
+        formula: 'Statutory Cost Formula & Primary State Agency Sources',
+        limitations: 'Limitations & YMYL Scope (Not Legal or CPA Advice)',
+        privacy: 'Browser-Local Data Handling & Zero-Upload Guarantee',
+        changelog: 'Audit Cadence, State Fee Updates & Verification Log',
+        faq: 'US LLC Formation, Annual Fee & Form 5472 FAQs',
+      }}
+      answerSummary="In 2026, 5-year statutory US LLC state fees range from $50 in New Mexico ($50 formation, $0/yr) and $400 in Wyoming ($100 formation, $60/yr) to $1,610 in Delaware ($110 formation, $300/yr) and $4,070 in California ($70 formation, $800/yr FTB tax). Non-US founders must also budget for a physical Registered Agent ($49–$125/yr) and mandatory annual IRS Form 5472 filings ($25,000 late penalty)."
+      steps={[
+        {
+          title: 'Select US Resident or Non-US Founder mode',
+          detail: 'Non-US mode disables Self-Appointed Registered Agent ($0), activates the IRC § 6038A Form 5472 compliance badge, and defaults Operating State to Remote.',
+        },
+        {
+          title: 'Pick your Formation State and Operating State',
+          detail: 'If you live in one US state (such as California, New York, or Texas) and pick a different formation state (such as Wyoming or Delaware), the configurator automatically calculates Foreign LLC double fees.',
+        },
+        {
+          title: 'Set Registered Agent, Bookkeeping & Export',
+          detail: 'Compare DIY vs. managed compliance tiers, inspect the live 5-year SVG trajectory against WY, DE, and NM, and export a PNG card or Reddit-ready Markdown table.',
+        },
+      ]}
+      workedExample={{
+        scenario:
+          'Comparing two real 2026 founder profiles tested on 2026-12-24: (A) A non-US SaaS founder forming in Wyoming with Managed RA ($125/yr), Form 5472 CPA ($800/yr), and custom domain ($15/yr); vs. (B) A California resident who mistakenly forms in Wyoming instead of California directly.',
+        inputs: [
+          { label: 'Profile A: Non-US Founder', value: 'WY Formation · Remote Nexus' },
+          { label: 'Profile A: Compliance Stack', value: '$125 RA + $800 CPA + $15 Domain' },
+          { label: 'Profile B: CA Resident in WY', value: 'WY Formation + CA Operating State' },
+          { label: 'Profile B: Foreign Qualification', value: '$70 CA Reg + $800/yr FTB + 2nd RA' },
+        ],
+        outputs: [
+          { label: 'Profile A: Year-1 / 5-Year Total', value: '$1,100 Yr-1 · $5,100 5-Yr' },
+          { label: 'Profile A: Savings vs. Delaware', value: '$1,210 saved over 5 years' },
+          { label: 'Profile B: Extra Foreign LLC Waste', value: '+$4,315 extra 5-yr penalty' },
+          { label: 'Profile B: Better Domestic Choice', value: 'Form directly in CA (saves WY fees)' },
+        ],
+        note: 'All 51 jurisdiction fees are verified against 2026 Secretary of State fee tables. Run `node scripts/verify-formulas.mjs` to inspect all 16 deterministic unit tests.',
+      }}
+      methodology={{
+        summary:
+          'LLCTotalCost calculates 5-year ownership costs using exact statutory state filing schedules plus annualized compliance overhead, ensuring Year 1 + (4 × Annual Recurring) equals the 5-Year Total to the exact cent across all 51 jurisdictions.',
+        formula:
+          'Year1 = FormationFee + AnnualStateFee + RA + Bookkeeping + Domain + ForeignQualYear1\nAnnualY2toY5 = AnnualStateFee + RA + Bookkeeping + Domain + ForeignQualAnnual\nFiveYearTotal = Year1 + (AnnualY2toY5 * 4)',
+        sources: [
+          { label: 'Wyoming Secretary of State — Business Entity Fee Schedule (Wyo. Stat. § 17-29-201)', url: 'https://sos.wyo.gov/Business/Docs/BusinessFees.pdf' },
+          { label: 'Delaware Division of Corporations — Fee Schedule & Alternative Entity Tax (6 Del. C. § 18-1107)', url: 'https://corp.delaware.gov/frtax/' },
+          { label: 'California Franchise Tax Board — Limited Liability Company $800 Annual Tax', url: 'https://www.ftb.ca.gov/file/business/types/limited-liability-company/index.html' },
+          { label: 'IRS Instructions for Form 5472 — Foreign-Owned US Disregarded Entity ($25,000 IRC § 6038A Penalty)', url: 'https://www.irs.gov/instructions/i5472' },
+        ],
+      }}
+      limitations={[
+        'Statutory fee & compliance cost estimator only — LLCTotalCost is not a law firm, registered agent, or licensed CPA firm and does not provide legal or tax advice.',
+        'Local municipal business licenses, county DBA/fictitious name filings, state gross-receipts taxes above small-business thresholds (e.g., CA LLC gross receipts fee above $250,000, WA B&O tax, TX franchise tax above $2.47M), and New York county newspaper publication ($200–$1,200) are documented in state notes rather than bundled into base SOS fees.',
+        'If you plan to raise institutional US venture capital within 12–18 months, VCs almost always require a Delaware C-Corporation rather than an LLC; converting an LLC later costs $1,500–$4,500 in legal fees.',
+        'Non-US founders with US-based employees, warehouses, or dependent agents may trigger Effectively Connected Income (ECI) requiring Form 1040-NR and a US CPA consultation.',
+      ]}
+      concept={{
+        heading: 'Why 5-Year Total Cost Matters More Than Formation Sticker Price',
+        paragraphs: [
+          'Most LLC comparison charts rank states solely by Day-1 formation fee, which misleads founders badly. California charges only $70 to file Articles of Organization, yet its mandatory $800 Franchise Tax Board minimum tax produces a $4,070 5-year statutory bill—more than ten times Wyoming ($400) and eighty times New Mexico ($50). Similarly, Arkansas advertises a $45 formation fee while charging $150 every year ($795 over 5 years), and Nevada bundles an Initial List ($150) and State Business License ($200) on top of $75 Articles for $425 on Day 1 and $350 every year after.',
+          'The second hidden trap is out-of-state formation for US residents. Forming a Wyoming or Delaware LLC does not eliminate home-state franchise taxes when you physically work from California, New York, Texas, or Massachusetts. Instead, your home state requires Foreign LLC registration (up to $750 in Texas and South Dakota), its full annual report or franchise tax, and a commercial registered agent in the formation state—guaranteeing you pay two states every year.',
+        ],
+      }}
+      faqs={[
+        {
+          question: 'Which US state is cheapest to form and maintain an LLC over 5 years in 2026?',
+          answer:
+            'New Mexico and Missouri tie for the lowest 5-year statutory cost at $50 total ($50 online formation and $0 annual reports). Among states offering anonymous public filings where member names stay off initial Articles, New Mexico ($50) is cheapest, followed by Wyoming ($400 over 5 years: $100 formation + $60/yr) and Delaware ($1,610 over 5 years: $110 formation + $300/yr).',
+        },
+        {
+          question: 'Can a Non-US founder form a Wyoming LLC without a US SSN or ITIN?',
+          answer:
+            'Yes. A non-US resident can form a Wyoming or New Mexico LLC using a commercial Registered Agent ($49–$125/yr) and obtain an IRS Employer Identification Number (EIN) via Form SS-4 by fax or phone without an SSN or ITIN. However, every 100% foreign-owned single-member disregarded LLC must file IRS Form 5472 and Pro-Forma Form 1120 annually by April 15, even with $0 revenue.',
+        },
+        {
+          question: 'If I live in California, can I avoid the $800 FTB tax by forming a Wyoming LLC?',
+          answer:
+            'No. Under California Revenue & Taxation Code § 17941 and § 23101, managing or operating a Wyoming LLC from California creates California nexus, forcing you to register as a Foreign LLC ($70), pay the $800 annual FTB minimum tax anyway, AND pay Wyoming’s $100 formation, $60/yr annual report, and an extra Wyoming registered agent—wasting over $1,000+ across 5 years.',
+        },
+        {
+          question: 'What happens if a foreign-owned US LLC misses IRS Form 5472?',
+          answer:
+            'Under IRC § 6038A(d)(1), the IRS assesses an automatic $25,000 civil penalty per missed or substantially incomplete Form 5472 per tax year, plus an additional $25,000 for each 30-day period of continued non-compliance after IRS notice. Budgeting $800/yr for an experienced non-resident CPA or managed compliance service is a small fraction of a single missed-filing penalty.',
+        },
+      ]}
+    />
+
+    <!-- Embed & Micro Feedback -->
+    <div class="mx-auto max-w-4xl space-y-6 embed-hide">
+      <EmbedWidgetSnippets />
+      <MicroFeedbackBar />
+    </div>
+  </div>
+
+  <!-- Mobile Sticky Bottom Summary Bar (< 768px) -->
+  <div
+    id="mobile-sticky-bar"
+    class="md:hidden fixed bottom-0 inset-x-0 z-30 border-t px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-lg"
+    style="background:var(--surface);border-color:var(--border)"
+  >
+    <div class="font-mono text-xs font-bold tabular-nums truncate" style="color:var(--ink)">
+      Yr-1 <span id="mob-yr1">{formatUsd(initialResult.year1Total)}</span> · 5-Yr <span id="mob-5yr" style="color:var(--highlight)">{formatUsd(initialResult.fiveYearTotal)}</span>
+    </div>
+    <a
+      href="#trajectory-card"
+      class="ui-btn-highlight px-3 py-1.5 text-xs font-bold whitespace-nowrap shrink-0"
+    >
+      Compare →
+    </a>
+  </div>
+
+  <script>
+    import { calculateLlc5YearCost, formatUsd, type FounderResidency, type RegisteredAgentMode, type BookkeepingMode } from '../lib/llc-engine';
+    import { readUrlParams, syncUrlParams, safeCopyText, copySpecMarkdown, downloadSpecCardPng } from '../lib/tool-ux';
+
+    const elFormState = document.getElementById('formation-state') as HTMLSelectElement;
+    const elOpState = document.getElementById('operating-state') as HTMLSelectElement;
+    const elBkMode = document.getElementById('bookkeeping-mode') as HTMLSelectElement;
+    const elDomain = document.getElementById('include-domain') as HTMLInputElement;
+    const elRaSelf = document.getElementById('ra-self') as HTMLInputElement;
+    const elRaBudget = document.getElementById('ra-budget') as HTMLInputElement;
+    const elRaManaged = document.getElementById('ra-managed') as HTMLInputElement;
+    const elRaSelfLabel = document.getElementById('ra-self-label') as HTMLElement;
+    const elRaSelfNote = document.getElementById('ra-self-note') as HTMLElement;
+    const btnUs = document.getElementById('founder-us-btn') as HTMLButtonElement;
+    const btnNonRes = document.getElementById('founder-nonres-btn') as HTMLButtonElement;
+    const presetBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.preset-btn'));
+
+    const state = {
+      founderType: 'non-resident' as FounderResidency,
+      formationState: 'WY',
+      operatingState: 'REMOTE',
+      raMode: 'managed' as RegisteredAgentMode,
+      bookkeepingMode: 'cpa-5472' as BookkeepingMode,
+      includeDomain: true,
+    };
+
+    const PRESETS: Record<string, typeof state> = {
+      'nonres-wy': {
+        founderType: 'non-resident',
+        formationState: 'WY',
+        operatingState: 'REMOTE',
+        raMode: 'managed',
+        bookkeepingMode: 'cpa-5472',
+        includeDomain: true,
+      },
+      'startup-de': {
+        founderType: 'us-resident',
+        formationState: 'DE',
+        operatingState: 'DE',
+        raMode: 'managed',
+        bookkeepingMode: 'software',
+        includeDomain: true,
+      },
+      'solo-ca': {
+        founderType: 'us-resident',
+        formationState: 'CA',
+        operatingState: 'CA',
+        raMode: 'self',
+        bookkeepingMode: 'software',
+        includeDomain: false,
+      },
+      'lowcost-nm': {
+        founderType: 'non-resident',
+        formationState: 'NM',
+        operatingState: 'REMOTE',
+        raMode: 'budget',
+        bookkeepingMode: 'diy',
+        includeDomain: false,
+      },
+    };
+
+    // Hydrate from URL query params if present
+    const qp = readUrlParams({
+      f: '',
+      s: '',
+      op: '',
+      ra: '',
+      bk: '',
+      dom: '',
+    });
+    if (qp.f === 'us-resident' || qp.f === 'non-resident') state.founderType = qp.f;
+    if (qp.s) state.formationState = qp.s.toUpperCase();
+    if (qp.op) state.operatingState = qp.op.toUpperCase();
+    if (qp.ra === 'self' || qp.ra === 'budget' || qp.ra === 'managed') state.raMode = qp.ra;
+    if (qp.bk === 'diy' || qp.bk === 'software' || qp.bk === 'cpa-5472') state.bookkeepingMode = qp.bk;
+    if (qp.dom === '0' || qp.dom === '1') state.includeDomain = qp.dom === '1';
+
+    function syncControlsFromState() {
+      elFormState.value = state.formationState;
+      elOpState.value = state.operatingState;
+      elBkMode.value = state.bookkeepingMode;
+      elDomain.checked = state.includeDomain;
+
+      const isNonRes = state.founderType === 'non-resident';
+      if (isNonRes && state.raMode === 'self') state.raMode = 'budget';
+      elRaSelf.disabled = isNonRes;
+      elRaSelfLabel.classList.toggle('opacity-50', isNonRes);
+      elRaSelfLabel.style.cursor = isNonRes ? 'not-allowed' : 'pointer';
+      elRaSelfNote.style.display = isNonRes ? 'inline' : 'none';
+
+      elRaSelf.checked = state.raMode === 'self';
+      elRaBudget.checked = state.raMode === 'budget';
+      elRaManaged.checked = state.raMode === 'managed';
+
+      btnUs.style.background = !isNonRes ? 'var(--accent)' : 'transparent';
+      btnUs.style.color = !isNonRes ? 'var(--accent-ink)' : 'var(--muted)';
+      btnNonRes.style.background = isNonRes ? 'var(--accent)' : 'transparent';
+      btnNonRes.style.color = isNonRes ? 'var(--accent-ink)' : 'var(--muted)';
+    }
+
+    function renderTrajectorySvg(res: ReturnType<typeof calculateLlc5YearCost>) {
+      const svg = document.getElementById('trajectory-svg');
+      if (!svg) return;
+      const W = 680;
+      const H = 225;
+      const padL = 62;
+      const padR = 88;
+      const padT = 18;
+      const padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const pts = res.trajectory;
+      const allVals = pts.flatMap((p) => [p.selected, p.wyoming, p.delaware, p.newMexico]);
+      const rawMax = Math.max(500, ...allVals);
+      const yMax = Math.ceil(rawMax / 500) * 500;
+
+      const xOf = (idx: number) => padL + (idx / 4) * plotW;
+      const yOf = (val: number) => padT + plotH - (val / yMax) * plotH;
+
+      const ticks = [0, 0.25, 0.5, 0.75, 1];
+      const gridLines = ticks
+        .map((t) => {
+          const val = Math.round(yMax * t);
+          const y = yOf(val);
+          return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="${t === 0 ? '0' : '3,3'}" stroke-width="1"/>
+          <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="11" font-family="IBM Plex Mono, monospace">${formatUsd(val)}</text>`;
+        })
+        .join('');
+
+      const xLabels = pts
+        .map((p, i) => {
+          const x = xOf(i);
+          return `<text x="${x.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="IBM Plex Mono, monospace">Year ${p.year}</text>`;
+        })
+        .join('');
+
+      const makeLine = (
+        key: 'newMexico' | 'wyoming' | 'delaware' | 'selected',
+        color: string,
+        width: number,
+        dash: string
+      ) => {
+        const d = pts
+          .map((p, i) => `${i === 0 ? 'M' : 'L'}${xOf(i).toFixed(1)},${yOf(p[key]).toFixed(1)}`)
+          .join(' ');
+        const dots = pts
+          .map(
+            (p, i) =>
+              `<circle cx="${xOf(i).toFixed(1)}" cy="${yOf(p[key]).toFixed(1)}" r="${key === 'selected' ? 4 : 3}" fill="${color}"/>`
+          )
+          .join('');
+        return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash}" stroke-linecap="round" stroke-linejoin="round"/>${dots}`;
+      };
+
+      // Endpoint labels with de-overlapping vertical nudge
+      const last = pts[4];
+      const endpoints = [
+        { label: `NM ${formatUsd(last.newMexico)}`, val: last.newMexico, color: 'var(--savings)' },
+        { label: `WY ${formatUsd(last.wyoming)}`, val: last.wyoming, color: 'var(--highlight)' },
+        { label: `DE ${formatUsd(last.delaware)}`, val: last.delaware, color: 'var(--ink)' },
+        { label: `${res.formationState.code} ${formatUsd(last.selected)}`, val: last.selected, color: 'var(--danger)' },
+      ].sort((a, b) => a.val - b.val);
+
+      let prevY = H;
+      const endLabels = endpoints
+        .map((ep) => {
+          let y = yOf(ep.val) + 4;
+          if (y > prevY - 14) y = prevY - 14;
+          if (y < padT + 10) y = padT + 10;
+          prevY = y;
+          return `<text x="${W - padR + 8}" y="${y.toFixed(1)}" fill="${ep.color}" font-size="11" font-weight="700" font-family="IBM Plex Mono, monospace">${ep.label}</text>`;
+        })
+        .join('');
+
+      svg.innerHTML = [
+        gridLines,
+        xLabels,
+        makeLine('newMexico', 'var(--savings)', 2, '4,3'),
+        makeLine('wyoming', 'var(--highlight)', 2.2, '0'),
+        makeLine('delaware', 'var(--ink)', 2, '6,3'),
+        makeLine('selected', 'var(--danger)', 3.2, '0'),
+        endLabels,
+      ].join('');
+    }
+
+    let lastResult = calculateLlc5YearCost({
+      formationState: state.formationState,
+      operatingState: state.operatingState,
+      founderType: state.founderType,
+      registeredAgentMode: state.raMode,
+      bookkeepingMode: state.bookkeepingMode,
+      includeDomainEmail: state.includeDomain,
+    });
+
+    function render() {
+      syncControlsFromState();
+      const res = calculateLlc5YearCost({
+        formationState: state.formationState,
+        operatingState: state.operatingState,
+        founderType: state.founderType,
+        registeredAgentMode: state.raMode,
+        bookkeepingMode: state.bookkeepingMode,
+        includeDomainEmail: state.includeDomain,
+      });
+      lastResult = res;
+
+      syncUrlParams({
+        f: state.founderType,
+        s: state.formationState,
+        op: state.operatingState,
+        ra: res.effectiveRaMode,
+        bk: state.bookkeepingMode,
+        dom: state.includeDomain ? '1' : '0',
+      });
+
+      const setText = (id: string, val: string) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setText('kpi-year1', formatUsd(res.year1Total));
+      setText('kpi-year1-sub', `Incl. ${formatUsd(res.formationState.formationFee)} ${res.formationState.code} filing`);
+      setText('kpi-annual', formatUsd(res.annualRecurring));
+      const opsAnnual = res.annualRaCost + res.annualBookkeepingCost + res.annualDomainCost;
+      setText(
+        'kpi-annual-sub',
+        `State ${formatUsd(res.annualStateFees + res.foreignAnnualCost)} + Ops ${formatUsd(opsAnnual)}`
+      );
+      setText('kpi-5yr', formatUsd(res.fiveYearTotal));
+      setText('kpi-5yr-sub', `5-yr statutory: ${formatUsd(res.fiveYearStateStatutory)}`);
+
+      const deDelta = res.savingsVsDelaware;
+      const caDelta = res.savingsVsCalifornia;
+      setText('kpi-savings', `${deDelta >= 0 ? '+' : ''}${formatUsd(deDelta)} vs DE`);
+      setText('kpi-savings-ca', `${caDelta >= 0 ? '+' : ''}${formatUsd(caDelta)} vs CA`);
+
+      setText('mob-yr1', formatUsd(res.year1Total));
+      setText('mob-5yr', formatUsd(res.fiveYearTotal));
+
+      setText('sidebar-privacy-pill', res.formationState.privacyTier);
+      setText('formation-agency-hint', `${res.formationState.sosAgency} · ${res.formationState.processingDays}`);
+      setText('legend-sel', `Selected (${res.formationState.code}${res.foreignQualificationTriggered && res.operatingState ? `+${res.operatingState.code}` : ''})`);
+      setText('statute-ref-tag', res.formationState.statuteRef);
+
+      const badge5472 = document.getElementById('badge-5472');
+      if (badge5472) badge5472.classList.toggle('hidden', !res.form5472Required);
+
+      // Update matched partner headline contextually
+      const partnerHead = document.getElementById('partner-headline');
+      if (partnerHead) {
+        partnerHead.textContent =
+          res.founderType === 'non-resident'
+            ? `Non-Resident ${res.formationState.name} LLC + EIN + Form 5472 Compliance`
+            : `${res.formationState.name} LLC Formation, Operating Agreement & Business Domain`;
+      }
+
+      // Warnings strip (Foreign Qualification trap / CA $800 / NY pub / DIY 5472 risk)
+      const nonPrimaryWarnings = res.warnings.filter((w) => !w.startsWith('IRS Form 5472 + Pro-Forma'));
+      const warnBox = document.getElementById('warnings-box');
+      if (warnBox) {
+        if (nonPrimaryWarnings.length > 0) {
+          warnBox.classList.remove('hidden');
+          warnBox.innerHTML = nonPrimaryWarnings
+            .map((w) => `<div><strong>Compliance Alert:</strong> ${w}</div>`)
+            .join('');
+        } else {
+          warnBox.classList.add('hidden');
+          warnBox.innerHTML = '';
+        }
+      }
+
+      // Itemized Ledger Table
+      const tbody = document.getElementById('ledger-tbody');
+      if (tbody) {
+        const raLabel =
+          res.effectiveRaMode === 'self'
+            ? 'Self-Appointed ($0)'
+            : res.effectiveRaMode === 'budget'
+              ? 'Budget Commercial ($49/yr)'
+              : 'Managed Compliance ($125/yr)';
+        const bkLabel =
+          res.bookkeepingMode === 'diy'
+            ? 'DIY Spreadsheets ($0/yr)'
+            : res.bookkeepingMode === 'software'
+              ? 'Cloud Bookkeeping ($240/yr)'
+              : 'Managed Non-Res CPA & Form 5472 ($800/yr)';
+
+        const rows: Array<[string, number, number, number, boolean?]> = [
+          [
+            `Formation State Statutory (${res.formationState.name}: ${formatUsd(res.formationState.formationFee)} + ${formatUsd(res.annualStateFees)}/yr)`,
+            res.year1StateFees,
+            res.annualStateFees,
+            res.fiveYearStateStatutory,
+          ],
+        ];
+        if (res.foreignQualificationTriggered && res.operatingState) {
+          rows.push([
+            `Foreign LLC Qualification Trap (${res.operatingState.name} reg + ${res.operatingState.code} annual + 2nd RA)`,
+            res.foreignYear1Cost,
+            res.foreignAnnualCost,
+            res.foreignFiveYearCost,
+            true,
+          ]);
+        }
+        rows.push(
+          [`Registered Agent — ${raLabel}`, res.annualRaCost, res.annualRaCost, res.annualRaCost * 5],
+          [`Bookkeeping & Tax — ${bkLabel}`, res.annualBookkeepingCost, res.annualBookkeepingCost, res.annualBookkeepingCost * 5],
+          [`Custom Domain & Business Email`, res.annualDomainCost, res.annualDomainCost, res.annualDomainCost * 5]
+        );
+
+        tbody.innerHTML =
+          rows
+            .map(
+              ([label, y1, ann, tot, isDanger]) => `<tr style="${isDanger ? 'background:var(--danger-soft);color:var(--danger)' : ''}">
+              <td class="py-2 pr-3 ${isDanger ? 'font-bold' : ''}">${label}</td>
+              <td class="py-2 px-2 text-right font-mono">${formatUsd(y1)}</td>
+              <td class="py-2 px-2 text-right font-mono">${formatUsd(ann)}</td>
+              <td class="py-2 pl-2 text-right font-mono font-semibold">${formatUsd(tot)}</td>
+            </tr>`
+            )
+            .join('') +
+          `<tr class="font-bold" style="background:var(--surface-alt);color:var(--ink)">
+            <td class="py-2 px-2">Total Projected Outflow</td>
+            <td class="py-2 px-2 text-right font-mono">${formatUsd(res.year1Total)}</td>
+            <td class="py-2 px-2 text-right font-mono">${formatUsd(res.annualRecurring)}</td>
+            <td class="py-2 px-2 text-right font-mono">${formatUsd(res.fiveYearTotal)}</td>
+          </tr>`;
+      }
+
+      const trapEl = document.getElementById('state-trap-note');
+      if (trapEl) {
+        trapEl.innerHTML = `<strong style="color:var(--ink)">${res.formationState.name} Statutory Note:</strong> ${res.formationState.statutoryTrap} <em>(${res.formationState.stateIncomeTaxNote})</em>`;
+      }
+
+      renderTrajectorySvg(res);
+    }
+
+    function flashToast(msg: string) {
+      const el = document.getElementById('action-toast');
+      if (!el) return;
+      el.textContent = msg;
+      setTimeout(() => {
+        if (el.textContent === msg) el.textContent = '';
+      }, 2400);
+    }
+
+    // Bind controls
+    btnUs.addEventListener('click', () => {
+      state.founderType = 'us-resident';
+      if (state.operatingState === 'REMOTE') state.operatingState = state.formationState;
+      render();
+    });
+    btnNonRes.addEventListener('click', () => {
+      state.founderType = 'non-resident';
+      state.operatingState = 'REMOTE';
+      if (state.raMode === 'self') state.raMode = 'budget';
+      render();
+    });
+    elFormState.addEventListener('change', () => {
+      const prev = state.formationState;
+      state.formationState = elFormState.value;
+      if (state.founderType === 'us-resident' && state.operatingState === prev) {
+        state.operatingState = state.formationState;
+      }
+      render();
+    });
+    elOpState.addEventListener('change', () => {
+      state.operatingState = elOpState.value;
+      render();
+    });
+    [elRaSelf, elRaBudget, elRaManaged].forEach((r) =>
+      r.addEventListener('change', () => {
+        if (r.checked) {
+          state.raMode = r.value as RegisteredAgentMode;
+          render();
+        }
+      })
+    );
+    elBkMode.addEventListener('change', () => {
+      state.bookkeepingMode = elBkMode.value as BookkeepingMode;
+      render();
+    });
+    elDomain.addEventListener('change', () => {
+      state.includeDomain = elDomain.checked;
+      render();
+    });
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.preset || '';
+        const p = PRESETS[key];
+        if (!p) return;
+        Object.assign(state, p);
+        presetBtns.forEach((b) => {
+          const active = b === btn;
+          b.style.background = active ? 'var(--highlight-soft)' : 'var(--surface)';
+          b.style.borderColor = active ? 'var(--highlight)' : 'var(--border)';
+        });
+        render();
+      });
+    });
+
+    // Safari-Safe Action Bar Handlers
+    document.getElementById('btn-copy-budget')?.addEventListener('click', async () => {
+      const r = lastResult;
+      const lines = [
+        `LLCTotalCost 5-Year Filing Budget — ${r.formationState.name} (${r.founderType === 'non-resident' ? 'Non-US Founder' : 'US Resident'})`,
+        `Year-1 Total: ${formatUsd(r.year1Total)} | Years 2-5 Annual: ${formatUsd(r.annualRecurring)}/yr | 5-Year Total: ${formatUsd(r.fiveYearTotal)}`,
+        `Statutory 5-Yr Baseline: ${formatUsd(r.fiveYearStateStatutory)} (${formatUsd(r.formationState.formationFee)} formation + ${formatUsd(r.annualStateFees)}/yr)`,
+        `Benchmark 5-Yr: WY ${formatUsd(r.wyomingFiveYearTotal)} | DE ${formatUsd(r.delawareFiveYearTotal)} | NM ${formatUsd(r.newMexicoFiveYearTotal)}`,
+        r.form5472Required ? 'IRS Compliance: Form 5472 + Pro-Forma 1120 required annually ($25,000 IRC § 6038A late penalty).' : '',
+        `Source: ${window.location.href}`,
+      ].filter(Boolean);
+      const ok = await safeCopyText(lines.join('\n'));
+      flashToast(ok ? 'Copied filing budget ✓' : 'Copy blocked');
+    });
+
+    document.getElementById('btn-copy-memo')?.addEventListener('click', async () => {
+      const r = lastResult;
+      const memo = [
+        `FOUNDER ENTITY COST MEMO (${r.formationState.name} LLC)`,
+        `Modeled via LLCTotalCost.com (2026 SOS Fee Schedule):`,
+        `- Year-1 cash required: ${formatUsd(r.year1Total)}`,
+        `- Ongoing annual maintenance (Years 2-5): ${formatUsd(r.annualRecurring)}/yr`,
+        `- 5-Year cumulative budget: ${formatUsd(r.fiveYearTotal)}`,
+        `- Variance vs. Delaware: ${formatUsd(r.savingsVsDelaware)} | Variance vs. California: ${formatUsd(r.savingsVsCalifornia)}`,
+        r.foreignQualificationTriggered && r.operatingState
+          ? `- WARNING: Operating physically in ${r.operatingState.name} adds ${formatUsd(r.foreignFiveYearCost)} in Foreign LLC double fees over 5 years.`
+          : `- Single-jurisdiction compliance (no out-of-state foreign qualification penalty triggered).`,
+        `Note: Planning estimate only — verify final tax elections with a licensed CPA.`,
+      ].join('\n');
+      const ok = await safeCopyText(memo);
+      flashToast(ok ? 'Copied founder memo ✓' : 'Copy blocked');
+    });
+
+    document.getElementById('btn-copy-link')?.addEventListener('click', async () => {
+      const ok = await safeCopyText(window.location.href);
+      flashToast(ok ? 'Copied share link ✓' : 'Copy blocked');
+    });
+
+    document.getElementById('btn-copy-reddit')?.addEventListener('click', async () => {
+      const r = lastResult;
+      const ok = await copySpecMarkdown(
+        `${r.formationState.name} LLC 5-Year Cost Breakdown (${r.founderType === 'non-resident' ? 'Non-US Founder' : 'US Resident'})`,
+        [
+          ['Formation State', `${r.formationState.name} (${r.formationState.privacyTier})`],
+          ['Operating / Nexus State', r.operatingState ? r.operatingState.name : 'Remote / Outside US'],
+          ['Year-1 Total Cost', formatUsd(r.year1Total)],
+          ['Years 2–5 Recurring', `${formatUsd(r.annualRecurring)}/yr`],
+          ['5-Year Cumulative Total', formatUsd(r.fiveYearTotal)],
+          ['5-Yr Statutory Only', `${formatUsd(r.fiveYearStateStatutory)} (${formatUsd(r.formationState.formationFee)} + ${formatUsd(r.annualStateFees)}/yr)`],
+          ['Compare: WY / DE / NM (5-Yr)', `${formatUsd(r.wyomingFiveYearTotal)} / ${formatUsd(r.delawareFiveYearTotal)} / ${formatUsd(r.newMexicoFiveYearTotal)}`],
+          ['Form 5472 Required', r.form5472Required ? 'Yes (April 15 · $25,000 late penalty)' : 'No (US domestic owner)'],
+        ],
+        window.location.href
+      );
+      flashToast(ok ? 'Copied Reddit Markdown ✓' : 'Copy blocked');
+    });
+
+    document.getElementById('btn-save-png')?.addEventListener('click', () => {
+      const r = lastResult;
+      downloadSpecCardPng({
+        brandName: 'LLCTotalCost',
+        domain: 'llctotalcost.com',
+        title: `${r.formationState.name} LLC 5-Year Cost (${r.founderType === 'non-resident' ? 'Non-US Founder' : 'US Resident'})`,
+        primaryValue: formatUsd(r.fiveYearTotal),
+        primaryLabel: `5-Year Total · Year-1 ${formatUsd(r.year1Total)} · ${formatUsd(r.annualRecurring)}/yr ongoing`,
+        stats: [
+          { label: '5-Yr Statutory', value: formatUsd(r.fiveYearStateStatutory) },
+          { label: 'Wyoming 5-Yr', value: formatUsd(r.wyomingFiveYearTotal) },
+          { label: 'Delaware 5-Yr', value: formatUsd(r.delawareFiveYearTotal) },
+          { label: 'New Mexico 5-Yr', value: formatUsd(r.newMexicoFiveYearTotal) },
+        ],
+        accentHex: '#0F2942',
+        filename: `llctotalcost-${r.formationState.slug}-5yr-budget.png`,
+      });
+      flashToast('Downloaded PNG card ✓');
+    });
+
+    render();
+  </script>
+</BaseLayout>

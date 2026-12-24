@@ -1,0 +1,325 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { calculateNonResidentCompliance, FORM_5472_PENALTY_USD, formatUsd } from '../lib/llc-engine';
+
+const baseline5472 = calculateNonResidentCompliance({
+  formationState: 'WY',
+  entityStructure: 'single-member-disregarded',
+  serviceTier: 'cpa-5472-bundle',
+  hasUsBankAndItin: true,
+  reportableTransactionCount: 6,
+});
+
+const faqs = [
+  {
+    question: 'Must a foreign-owned single-member LLC file Form 5472 with $0 revenue?',
+    answer:
+      'Yes, almost always. Paying the initial state formation fee, funding a Registered Agent, or depositing $100 into a US business bank account from a personal foreign account is a "reportable transaction" (capital contribution or reimbursement) under Treas. Reg. § 1.6038A-2, triggering a mandatory Form 5472 + Pro-Forma Form 1120 filing even with $0 customer sales.',
+  },
+  {
+    question: 'Can Form 5472 + Pro-Forma Form 1120 be e-filed directly by a solo founder?',
+    answer:
+      'Standard consumer tax apps (TurboTax, H&R Block) do not support foreign-owned disregarded-entity Pro-Forma 1120 + Form 5472 e-filing. The IRS requires dedicated fax submission to the Ogden Submission Processing Center (855-887-7737) or certified mail unless filed via specialized professional tax software.',
+  },
+  {
+    question: 'How does the $25,000 IRC § 6038A penalty compound if you ignore IRS notices?',
+    answer:
+      'The initial late or incomplete filing triggers a flat $25,000 civil penalty per Form 5472 per year. If the filing remains outstanding more than 90 days after the IRS mails a failure notice, IRC § 6038A(d)(2) adds another $25,000 for each subsequent 30-day period with no statutory cap.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'IRS Form 5472 Compliance Cost & Penalty Risk Estimator',
+    url: `${SITE.url}/form-5472-compliance-cost/`,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any (Browser-Based)',
+    offers: { '@type': 'Offer', price: '0.00', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Form 5472 Cost', item: `${SITE.url}/form-5472-compliance-cost/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="IRS Form 5472 LLC Compliance Cost + Penalty | LLCTotalCost"
+  description="Estimate annual IRS Form 5472 + Pro-Forma 1120 preparation costs vs. the $25,000 IRC § 6038A late-filing penalty for foreign-owned single-member US LLCs."
+  canonical={`${SITE.url}/form-5472-compliance-cost/`}
+  jsonLd={jsonLd}
+  authorSlug="daniel-morales"
+  reviewerSlug="miriam-cho"
+>
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 py-8 space-y-8">
+    <header class="space-y-2 border-b pb-5" style="border-color:var(--border)">
+      <div class="font-mono text-[11px] uppercase tracking-wider" style="color:var(--danger)">
+        IRC § 6038A Compliance · April 15 Deadline (Form 7004 Ext. to Oct 15)
+      </div>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight" style="color:var(--ink)">
+        IRS Form 5472 Compliance Cost &amp; $25,000 Penalty Risk Calculator
+      </h1>
+      <p class="text-sm max-w-3xl" style="color:var(--muted)">
+        Quantify annual Form 5472 + Pro-Forma Form 1120 preparation fees against compounding IRC § 6038A civil penalties across missed years and foreign-related party count.
+      </p>
+    </header>
+
+    <section class="configurator-grid" data-track-sec="form-5472-tool">
+      <aside class="registry-sheet p-4 space-y-4">
+        <div class="font-mono text-[11px] font-bold uppercase tracking-wider border-b pb-2" style="border-color:var(--border);color:var(--ink)">
+          Form 5472 Parameters
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="f5-parties" class="block text-xs font-semibold" style="color:var(--ink)">
+            Number of Foreign Related Parties (Forms Required / Yr)
+          </label>
+          <input id="f5-parties" type="number" min="1" max="10" value="1" class="reg-input px-2.5 py-2 font-mono" />
+          <p class="text-[11px]" style="color:var(--muted)">1 for solo foreign owner; +1 for each foreign parent/sister entity with transfers.</p>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="f5-years" class="block text-xs font-semibold" style="color:var(--ink)">
+            Missed / Unfiled Tax Years Modeled
+          </label>
+          <select id="f5-years" class="reg-select px-2.5 py-2">
+            <option value="1" selected>1 Missed Tax Year</option>
+            <option value="2">2 Missed Tax Years</option>
+            <option value="3">3 Missed Tax Years</option>
+            <option value="5">5 Missed Tax Years</option>
+          </select>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="f5-prep" class="block text-xs font-semibold" style="color:var(--ink)">
+            Annual Preparation Method
+          </label>
+          <select id="f5-prep" class="reg-select px-2.5 py-2">
+            <option value="cpa" selected>Dedicated Non-Res CPA ($800/yr)</option>
+            <option value="bundle">Managed Compliance Platform ($1,200/yr)</option>
+            <option value="specialist">Big-4 / Boutique International Firm ($2,200/yr)</option>
+          </select>
+        </div>
+
+        <div class="rounded-md border p-2.5 text-[11px] leading-snug" style="background:var(--surface-alt);border-color:var(--border);color:var(--muted)">
+          <strong style="color:var(--ink)">YMYL Disclaimer:</strong> Penalty estimates reflect statutory IRC § 6038A(d)(1) ($25,000 per Form 5472) for planning only. Consult a US CPA or tax attorney for late-filing reasonable-cause abatement.
+        </div>
+      </aside>
+
+      <div class="space-y-4 min-w-0">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="registry-sheet p-4 space-y-1">
+            <div class="font-mono text-[10px] uppercase tracking-wider font-semibold" style="color:var(--muted)">Annual Prep Cost</div>
+            <div id="f5-annual" class="font-mono text-2xl font-bold tabular-nums" style="color:var(--savings)">$800/yr</div>
+            <div id="f5-5yr" class="text-[11px] font-mono" style="color:var(--muted)">5-Yr Total: $4,000</div>
+          </div>
+          <div class="registry-sheet p-4 space-y-1" style="background:var(--danger-soft);border-color:var(--danger)">
+            <div class="font-mono text-[10px] uppercase tracking-wider font-semibold" style="color:var(--danger)">Base Statutory Penalty</div>
+            <div id="f5-pen" class="font-mono text-2xl font-bold tabular-nums" style="color:var(--danger)">{formatUsd(FORM_5472_PENALTY_USD)}</div>
+            <div id="f5-pen-sub" class="text-[11px]" style="color:var(--ink)">1 form × 1 missed year</div>
+          </div>
+          <div class="registry-sheet p-4 space-y-1">
+            <div class="font-mono text-[10px] uppercase tracking-wider font-semibold" style="color:var(--highlight)">Cost vs. Penalty Ratio</div>
+            <div id="f5-mult" class="font-mono text-2xl font-bold tabular-nums" style="color:var(--highlight)">31.3×</div>
+            <div class="text-[11px]" style="color:var(--muted)">Penalty-to-annual-CPA multiple</div>
+          </div>
+        </div>
+
+        <!-- Inline SVG Log-Scale / Visual Contrast Chart -->
+        <div class="registry-sheet p-4 space-y-2">
+          <h2 class="text-sm font-bold" style="color:var(--ink)">
+            Annual Form 5472 CPA Fee vs. IRC § 6038A Penalty Exposure
+          </h2>
+          <svg id="f5-svg" viewBox="0 0 640 140" class="w-full h-auto block" role="img" aria-label="Visual comparison of Form 5472 annual preparation cost versus $25,000 IRS penalty"></svg>
+        </div>
+
+        <!-- Affiliate CTA Strip -->
+        <div class="registry-sheet p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="border-left:4px solid var(--danger)">
+          <div class="space-y-0.5">
+            <div class="text-xs font-bold" style="color:var(--ink)">Need Managed IRS Form 5472 + Pro-Forma 1120 Filing?</div>
+            <p class="text-[11px]" style="color:var(--muted)">Bundle state annual reports, Registered Agent, bookkeeping, and April 15 Form 5472 filing in one workflow.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <a href="/api/go?p=doola-formation" target="_blank" rel="sponsored nofollow noopener" class="ui-btn-highlight px-3 py-1.5 text-xs font-bold whitespace-nowrap">
+              doola Total Compliance →
+            </a>
+            <a href="/api/go?p=doola-pricing" target="_blank" rel="sponsored nofollow noopener" class="rounded-md border px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap" style="border-color:var(--border);background:var(--surface-alt);color:var(--ink)">
+              Compare Plans
+            </a>
+          </div>
+        </div>
+
+        <!-- Trigger Matrix Table -->
+        <div class="registry-sheet p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold" style="color:var(--ink)">Reportable Transactions That Trigger Form 5472</h2>
+            <button type="button" id="f5-copy" class="rounded-md border px-2.5 py-1 text-xs font-semibold cursor-pointer" style="border-color:var(--border);background:var(--surface-alt);color:var(--ink)">
+              Copy Risk Summary (MD)
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b font-mono text-[10px] uppercase" style="border-color:var(--border);color:var(--muted)">
+                  <th class="py-2 pr-3">Transaction Type</th>
+                  <th class="py-2 px-2">Triggers 5472?</th>
+                  <th class="py-2 pl-2">Form 5472 Part</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y" style="border-color:var(--border)">
+                <tr>
+                  <td class="py-2 pr-3 font-medium" style="color:var(--ink)">Owner pays LLC formation or Registered Agent fee personally</td>
+                  <td class="py-2 px-2 font-mono font-bold" style="color:var(--danger)">YES</td>
+                  <td class="py-2 pl-2 font-mono">Part V (Amounts paid/received)</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-medium" style="color:var(--ink)">Owner wires initial seed capital into US business bank</td>
+                  <td class="py-2 px-2 font-mono font-bold" style="color:var(--danger)">YES</td>
+                  <td class="py-2 pl-2 font-mono">Part V (Capital contributions)</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-medium" style="color:var(--ink)">LLC distributes profit to foreign owner's personal bank / Wise</td>
+                  <td class="py-2 px-2 font-mono font-bold" style="color:var(--danger)">YES</td>
+                  <td class="py-2 pl-2 font-mono">Part V (Distributions)</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-medium" style="color:var(--ink)">Software / SaaS payments to third-party US vendors (AWS, Stripe)</td>
+                  <td class="py-2 px-2 font-mono font-bold" style="color:var(--savings)">NO (Alone)</td>
+                  <td class="py-2 pl-2 font-mono">Unrelated party (still track books)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <span id="f5-toast" class="text-xs font-mono font-semibold" style="color:var(--savings)"></span>
+        </div>
+      </div>
+    </section>
+
+    <article class="registry-sheet p-6 space-y-6 text-sm leading-relaxed" style="color:var(--muted)">
+      <section class="space-y-3">
+        <h2 class="text-xl font-bold" style="color:var(--ink)">
+          Key Deadlines &amp; Mechanics of the Pro-Forma Form 1120 Cover Return
+        </h2>
+        <p>
+          Under Treasury Regulation § 1.6038A-1(c)(1), a 100% foreign-owned domestic single-member LLC is treated as a domestic corporation strictly for IRC § 6038A reporting purposes. Every calendar-year LLC must prepare a "Pro-Forma" Form 1120 (completing only the company name, address, EIN, date formed, total assets, and checkboxes B and E, with "Foreign-owned U.S. DE" written across the top) and attach completed Form 5472 for each foreign related party.
+        </p>
+        <p>
+          The statutory due date is <strong style="color:var(--ink)">April 15</strong> following the tax year (or the next business day). Filing Form 7004 before April 15 grants an automatic 6-month extension to <strong style="color:var(--ink)">October 15</strong>. Because standard US consumer e-file portals reject blank Pro-Forma 1120 returns, founders either fax the signed packet directly to the IRS Ogden unit with confirmation sheets or engage a cross-border CPA (baseline Wyoming bundle modeled above: {formatUsd(baseline5472.annualRecurring)}/yr all-in). Review full multi-year state + federal budgets on our <a href="/" class="font-semibold underline" style="color:var(--highlight)">US LLC 5-Year Cost Calculator</a> and <a href="/non-resident-llc-cost/" class="font-semibold underline" style="color:var(--highlight)">Non-Resident LLC Cost Planner</a>, or read our full <a href="/resources/irs-form-5472-non-resident-llc-compliance-cost/" class="font-semibold underline" style="color:var(--highlight)">Form 5472 Compliance Guide</a>.
+        </p>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li><strong style="color:var(--ink)">Pro-Forma 1120 Header:</strong> Write "Foreign-owned U.S. DE" across the top margin, complete EIN, formation date, total assets, and checkboxes B and E.</li>
+          <li><strong style="color:var(--ink)">Part V Reportable Transfers:</strong> Document formation fees paid personally, initial bank funding wires, and every owner distribution in USD.</li>
+          <li><strong style="color:var(--ink)">Proof of Timely Filing:</strong> Retain dated IRS Ogden fax confirmation sheets (855-887-7737) or certified mail tracking for at least 6 years.</li>
+        </ul>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-xl font-bold" style="color:var(--ink)">IRS Form 5472 Filing &amp; Penalty FAQs</h2>
+        <div class="space-y-3">
+          {faqs.map((faq) => (
+            <details open class="rounded-lg border p-4" style="background:var(--surface-alt);border-color:var(--border)">
+              <summary class="cursor-pointer font-semibold" style="color:var(--ink)">{faq.question}</summary>
+              <p class="mt-2">{faq.answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </article>
+  </div>
+
+  <script>
+    import { formatUsd, FORM_5472_PENALTY_USD } from '../lib/llc-engine';
+    import { copySpecMarkdown } from '../lib/tool-ux';
+
+    const elParties = document.getElementById('f5-parties') as HTMLInputElement;
+    const elYears = document.getElementById('f5-years') as HTMLSelectElement;
+    const elPrep = document.getElementById('f5-prep') as HTMLSelectElement;
+
+    const PREP_RATES: Record<string, number> = { cpa: 800, bundle: 1200, specialist: 2200 };
+
+    function update() {
+      const parties = Math.max(1, Math.min(10, Number(elParties.value || 1)));
+      const years = Math.max(1, Number(elYears.value || 1));
+      const basePrep = PREP_RATES[elPrep.value] || 800;
+      const annualCost = basePrep + (parties - 1) * 350;
+      const totalPenalty = FORM_5472_PENALTY_USD * parties * years;
+      const mult = (totalPenalty / annualCost).toFixed(1);
+
+      const setT = (id: string, val: string) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      setT('f5-annual', `${formatUsd(annualCost)}/yr`);
+      setT('f5-5yr', `5-Yr Total: ${formatUsd(annualCost * 5)}`);
+      setT('f5-pen', formatUsd(totalPenalty));
+      setT('f5-pen-sub', `${parties} form(s) × ${years} missed year(s)`);
+      setT('f5-mult', `${mult}×`);
+
+      const svg = document.getElementById('f5-svg');
+      if (svg) {
+        const maxV = Math.max(totalPenalty, annualCost * 5);
+        const barW = 430;
+        const x0 = 135;
+        const wPrep = Math.max(10, (annualCost / maxV) * barW);
+        const w5Yr = Math.max(18, ((annualCost * 5) / maxV) * barW);
+        const wPen = Math.max(24, (totalPenalty / maxV) * barW);
+        svg.innerHTML = `
+          <text x="${x0 - 10}" y="30" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600" font-family="IBM Plex Sans, sans-serif">1-Yr CPA Prep</text>
+          <rect x="${x0}" y="15" width="${wPrep.toFixed(1)}" height="22" rx="4" fill="var(--savings)"/>
+          <text x="${(x0 + wPrep + 8).toFixed(1)}" y="30" fill="var(--savings)" font-size="12" font-weight="700" font-family="IBM Plex Mono, monospace">${formatUsd(annualCost)}</text>
+
+          <text x="${x0 - 10}" y="72" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600" font-family="IBM Plex Sans, sans-serif">5-Yr CPA Prep</text>
+          <rect x="${x0}" y="57" width="${w5Yr.toFixed(1)}" height="22" rx="4" fill="var(--highlight)"/>
+          <text x="${(x0 + w5Yr + 8).toFixed(1)}" y="72" fill="var(--highlight)" font-size="12" font-weight="700" font-family="IBM Plex Mono, monospace">${formatUsd(annualCost * 5)}</text>
+
+          <text x="${x0 - 10}" y="114" text-anchor="end" fill="var(--danger)" font-size="12" font-weight="700" font-family="IBM Plex Sans, sans-serif">IRS §6038A Penalty</text>
+          <rect x="${x0}" y="99" width="${wPen.toFixed(1)}" height="22" rx="4" fill="var(--danger)"/>
+          <text x="${(x0 + wPen + 8).toFixed(1)}" y="114" fill="var(--danger)" font-size="12" font-weight="700" font-family="IBM Plex Mono, monospace">${formatUsd(totalPenalty)}</text>
+        `;
+      }
+    }
+
+    [elParties, elYears, elPrep].forEach((el) => el.addEventListener('input', update));
+    document.getElementById('f5-copy')?.addEventListener('click', async () => {
+      const parties = Math.max(1, Math.min(10, Number(elParties.value || 1)));
+      const years = Math.max(1, Number(elYears.value || 1));
+      const basePrep = PREP_RATES[elPrep.value] || 800;
+      const annualCost = basePrep + (parties - 1) * 350;
+      const totalPenalty = FORM_5472_PENALTY_USD * parties * years;
+      const ok = await copySpecMarkdown(
+        'IRS Form 5472 Compliance vs. Penalty Exposure',
+        [
+          ['Foreign Related Parties', String(parties)],
+          ['Annual Preparation Cost', `${formatUsd(annualCost)}/yr`],
+          ['5-Year Preparation Total', formatUsd(annualCost * 5)],
+          [`Missed-Return Penalty (${years} yr)`, formatUsd(totalPenalty)],
+        ],
+        window.location.href
+      );
+      const t = document.getElementById('f5-toast');
+      if (t) {
+        t.textContent = ok ? 'Copied Form 5472 summary ✓' : 'Copy blocked';
+        setTimeout(() => (t.textContent = ''), 2200);
+      }
+    });
+
+    update();
+  </script>
+</BaseLayout>

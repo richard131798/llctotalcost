@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const effectiveDate = String((SITE as any).lastUpdated || '2026-12-24');
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Privacy Policy', item: `${SITE.url}/privacy/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="Privacy Policy & Data Protection | LLCTotalCost"
+  description="Privacy Policy for LLCTotalCost: 100% browser-local LLC fee calculation, zero SSN/EIN or account collection, affiliate partner disclosures, and GDPR/CCPA rights."
+  jsonLd={[breadcrumbLd]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-8 text-sm leading-relaxed" style="color:var(--muted)">
+    <header class="border-b pb-6 space-y-2" style="border-color:var(--border)">
+      <p class="font-mono text-xs font-semibold uppercase tracking-wider" style="color:var(--highlight)">Privacy &amp; Data Protection</p>
+      <h1 class="font-display text-3xl font-bold tracking-tight" style="color:var(--ink)">Privacy Policy</h1>
+      <p class="text-xs">Effective Date: <span class="font-mono">{effectiveDate}</span> · Applies to {SITE.name} ({SITE.domain})</p>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">Privacy Section 1: Zero-Account, Browser-Local Execution</h2>
+      <p>
+        {SITE.name} (<strong style="color:var(--ink)">{SITE.domain}</strong>) is a free, browser-local LLC statutory cost estimator. We do not offer user accounts, never ask for EINs, SSNs, or payment details, and execute all state fee calculations directly inside your browser. Read our plain-English{' '}
+        <a href="/data-handling/" class="font-semibold underline" style="color:var(--highlight)">How We Handle Your Data</a> guide or email{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:var(--highlight)">{SITE.email}</a>.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">Privacy Section 2: Scope of Data &amp; Operational Telemetry</h2>
+      <ul class="list-disc pl-5 space-y-2">
+        <li><strong style="color:var(--ink)">Calculator Selections (Stay Local):</strong> State choices, registered agent tiers, and theme settings remain in your browser URL or <code class="font-mono">localStorage</code> and are never uploaded to our servers or used for AI training.</li>
+        <li><strong style="color:var(--ink)">Aggregate Usage Telemetry:</strong> We collect anonymized page views, aggregate tool interaction counts, outbound <code class="font-mono">/api/go</code> partner click tallies, and JavaScript error logs to keep our 51-state schedules reliable.</li>
+        <li><strong style="color:var(--ink)">Voluntary Support Emails:</strong> Emails sent to <a href={`mailto:${SITE.email}`} class="underline" style="color:var(--highlight)">{SITE.email}</a> are used strictly to answer your correction or support inquiry.</li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">Privacy Section 3: Storage &amp; Retention Windows</h2>
+      <ul class="list-disc pl-5 space-y-2">
+        <li><strong style="color:var(--ink)">Calculator Inputs:</strong> 0 bytes stored on our servers.</li>
+        <li><strong style="color:var(--ink)">Anonymized Telemetry Logs:</strong> Raw anonymized rows on Cloudflare D1 are retained up to 180 days.</li>
+        <li><strong style="color:var(--ink)">Support Correspondence:</strong> Retained up to 24 months unless earlier deletion is requested.</li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">Privacy Section 4: Formation &amp; Compliance Affiliate Partners</h2>
+      <p>
+        We never sell or rent personal data. When you click an optional formation, legal-template, or domain partner link routed through <code class="font-mono">/api/go</code> (such as doola, US Legal Forms, Namecheap, or airSlate), the destination vendor may set a referral attribution cookie under its own privacy notice.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">Privacy Section 5: Cookies, GDPR &amp; CCPA User Rights</h2>
+      <p>
+        Every calculator, 51-state matrix, and CSV/JSON/PNG export on {SITE.name} operates fully with cookies disabled. Under GDPR, UK GDPR, and CCPA/CPRA, you may request access, correction, portability, or deletion of voluntary email correspondence by emailing{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:var(--highlight)">{SITE.email}</a> with subject <em>"Privacy Data Request"</em>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>
